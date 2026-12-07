@@ -3,7 +3,10 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const appinfo = JSON.parse(readFileSync('appinfo.json', 'utf8'));
-appinfo.version = pkg.version; // package.json is the single source of the version
+// package.json is the source of the version; the release workflow sets APP_VERSION
+// to give every release a higher patch number, which the TV's auto-updater compares.
+appinfo.version = process.env.APP_VERSION || pkg.version;
+if (!/^\d+\.\d+\.\d+$/.test(appinfo.version)) throw new Error(`bad version "${appinfo.version}"`);
 
 rmSync('build', { recursive: true, force: true });
 mkdirSync('build');

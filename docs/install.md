@@ -42,6 +42,8 @@ Build, install and launch in one step:
 npm run deploy                  # TV_DEVICE=<name> npm run deploy for another device name
 ```
 
+To have the TV install every future release on its own, add the auto-updater once: `sh scripts/install-updater.sh <tv-ip>` ([docs/auto-update.md](auto-update.md)).
+
 If `ares-install` fails on your firmware, install over SSH instead (see the README), then `npx ares-launch -d tv io.github.bjohnso88.lgcustomlauncher`.
 
 Remote debugging (Chrome DevTools): `npx ares-inspect -d tv --app io.github.bjohnso88.lgcustomlauncher --open`.
