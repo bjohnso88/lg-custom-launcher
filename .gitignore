@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+out/
+*.ipk
+.DS_Store
+coverage/
