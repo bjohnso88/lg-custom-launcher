@@ -1,0 +1,45 @@
+name: Compatibility report
+description: Tell us how the launcher runs on your TV
+labels: [compatibility]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: OLED55C1
+    validations:
+      required: true
+  - type: input
+    id: webos
+    attributes:
+      label: webOS version and firmware
+      placeholder: webOS 6.0, firmware 03.20.70
+    validations:
+      required: true
+  - type: input
+    id: root
+    attributes:
+      label: Root method
+      placeholder: RootMyTV, crashd, faultmanager…
+  - type: dropdown
+    id: status
+    attributes:
+      label: Overall status
+      options: [Works, Partly works, Doesn't work]
+    validations:
+      required: true
+  - type: checkboxes
+    id: features
+    attributes:
+      label: What works?
+      options:
+        - label: Installs and opens
+        - label: Remote navigation (D-pad)
+        - label: Magic remote pointer
+        - label: Launching apps
+        - label: Switching HDMI inputs
+        - label: Starts on boot
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

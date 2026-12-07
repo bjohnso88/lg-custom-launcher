@@ -1,0 +1,57 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { validateConfig } from './validate';
+
+const load = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
+
+describe('validateConfig', () => {
+  it.each(['src/config/default.json', 'examples/config.minimal.json', 'examples/config.full.json'])(
+    'accepts %s',
+    (path) => {
+      const r = validateConfig(load(path));
+      expect(r.ok ? [] : r.errors).toEqual([]);
+    },
+  );
+
+  it('fills defaults', () => {
+    const r = validateConfig({ version: 1, tiles: [], widgets: [{ type: 'weather', lat: 1, lon: 2 }] });
+    expect(r.ok && r.config.widgets?.[0]).toMatchObject({ units: 'imperial', refreshMin: 15 });
+  });
+
+  it('rejects a bad HDMI input with a readable message', () => {
+    const r = validateConfig({
+      version: 1,
+      tiles: [{ id: 'x', label: 'X', action: { type: 'switchInput', input: 'HDMI_9' } }],
+    });
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.errors.join('\n')).toContain('/tiles/0/action/input');
+  });
+
+  it('rejects unknown properties and wrong version', () => {
+    const r = validateConfig({ version: 2, tiles: [], colour: 'red' });
+    expect(!r.ok && r.errors.join('\n')).toMatch(/unknown property "colour"/);
+    expect(!r.ok && r.errors.join('\n')).toMatch(/\/version/);
+  });
+
+  it('rejects duplicate tile ids', () => {
+    const tile = { id: 'a', label: 'A', action: { type: 'launchApp', appId: 'netflix' } };
+    const r = validateConfig({ version: 1, tiles: [tile, tile] });
+    expect(!r.ok && r.errors).toEqual(['/tiles: duplicate tile id "a"']);
+  });
+
+  it('names unknown action and widget types', () => {
+    const r = validateConfig({
+      version: 1,
+      tiles: [{ id: 'a', label: 'A', action: { type: 'teleport' } }],
+      widgets: [{ type: 'radar' }],
+    });
+    const msg = !r.ok ? r.errors.join('\n') : '';
+    expect(msg).toContain('/tiles/0/action: unknown type "teleport"');
+    expect(msg).toContain('/widgets/0: unknown type "radar"');
+  });
+
+  it('rejects non-objects', () => {
+    expect(validateConfig(null).ok).toBe(false);
+    expect(validateConfig('nope').ok).toBe(false);
+  });
+});

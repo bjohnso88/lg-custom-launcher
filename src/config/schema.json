@@ -1,0 +1,298 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/bjohnso88/lg-custom-launcher/schema/config.v1.json",
+  "title": "lg-custom-launcher config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "tiles"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Config format version."
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        },
+        "vars": {
+          "type": "object",
+          "description": "CSS custom properties to override, e.g. {\"--accent\": \"#7aa2f7\"}.",
+          "propertyNames": {
+            "pattern": "^--[a-zA-Z0-9-]+$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "background": {
+          "type": "string",
+          "description": "A CSS color, or an image URL/path."
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 6
+        },
+        "widgetArea": {
+          "enum": [
+            "top",
+            "left",
+            "none"
+          ],
+          "default": "top"
+        }
+      }
+    },
+    "tiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/tile"
+      }
+    },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/widget"
+      }
+    },
+    "startup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "focusTileId": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icon": {
+          "type": "string",
+          "description": "Image URL, or a path relative to the config file."
+        },
+        "color": {
+          "type": "string",
+          "description": "Tile background (any CSS color)."
+        },
+        "action": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "discriminator": {
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/definitions/launchAppAction"
+            },
+            {
+              "$ref": "#/definitions/switchInputAction"
+            }
+          ]
+        }
+      }
+    },
+    "launchAppAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "appId"
+      ],
+      "properties": {
+        "type": {
+          "const": "launchApp"
+        },
+        "appId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "webOS app ID, e.g. \"netflix\" or \"youtube.leanback.v4\"."
+        },
+        "params": {
+          "type": "object",
+          "description": "Optional launch parameters passed to the app."
+        }
+      }
+    },
+    "switchInputAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "input"
+      ],
+      "properties": {
+        "type": {
+          "const": "switchInput"
+        },
+        "input": {
+          "enum": [
+            "HDMI_1",
+            "HDMI_2",
+            "HDMI_3",
+            "HDMI_4"
+          ]
+        }
+      }
+    },
+    "widget": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/definitions/clockWidget"
+        },
+        {
+          "$ref": "#/definitions/weatherWidget"
+        },
+        {
+          "$ref": "#/definitions/feedWidget"
+        }
+      ]
+    },
+    "clockWidget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "clock"
+        },
+        "hour12": {
+          "type": "boolean",
+          "default": true
+        },
+        "showDate": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "weatherWidget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "type": {
+          "const": "weather"
+        },
+        "label": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "units": {
+          "enum": [
+            "imperial",
+            "metric"
+          ],
+          "default": "imperial"
+        },
+        "refreshMin": {
+          "type": "integer",
+          "minimum": 5,
+          "default": 15
+        }
+      }
+    },
+    "feedWidget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "title",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "const": "feed"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "itemsPath": {
+          "type": "string",
+          "description": "Dot path to the array of items in the JSON response, e.g. \"data.items\". Empty = the response itself.",
+          "default": ""
+        },
+        "template": {
+          "type": "string",
+          "description": "Text per item; {field} or {a.b} placeholders are filled from the item.",
+          "default": "{title}"
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5
+        },
+        "refreshMin": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5
+        }
+      }
+    }
+  }
+}

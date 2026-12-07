@@ -1,0 +1,26 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV model and webOS version
+      placeholder: OLED65CX, webOS 5.5.0
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+  - type: textarea
+    id: config
+    attributes:
+      label: Your config.json (remove anything private)
+      render: json

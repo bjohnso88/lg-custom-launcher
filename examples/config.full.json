@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bjohnso88/lg-custom-launcher/main/src/config/schema.json",
+  "version": 1,
+  "theme": {
+    "preset": "dark",
+    "vars": { "--accent": "#9ece6a", "--tile-w": "260px" },
+    "background": "#0b0d12"
+  },
+  "layout": { "columns": 5, "widgetArea": "top" },
+  "tiles": [
+    { "id": "youtube", "label": "YouTube", "color": "#c4302b", "action": { "type": "launchApp", "appId": "youtube.leanback.v4" } },
+    { "id": "netflix", "label": "Netflix", "color": "#221f1f", "action": { "type": "launchApp", "appId": "netflix" } },
+    { "id": "plex", "label": "Plex", "action": { "type": "launchApp", "appId": "cdp-30" } },
+    { "id": "ps5", "label": "PS5", "action": { "type": "switchInput", "input": "HDMI_2" } },
+    { "id": "pc", "label": "PC", "action": { "type": "switchInput", "input": "HDMI_3" } }
+  ],
+  "widgets": [
+    { "type": "clock", "hour12": true, "showDate": true },
+    { "type": "weather", "label": "Minneapolis", "lat": 44.98, "lon": -93.27, "units": "imperial", "refreshMin": 15 },
+    {
+      "type": "feed",
+      "title": "Hacker News",
+      "url": "https://hn.algolia.com/api/v1/search?tags=front_page",
+      "itemsPath": "hits",
+      "template": "{title}",
+      "maxItems": 5,
+      "refreshMin": 10
+    }
+  ],
+  "startup": { "focusTileId": "youtube" }
+}
