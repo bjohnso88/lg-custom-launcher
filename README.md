@@ -29,6 +29,16 @@ Not rooted? This app needs root for input switching, reading your config file an
 
 Full walkthrough, including setting up ares-cli on macOS: [docs/install.md](docs/install.md).
 
+## Automatic updates
+
+Install the auto-updater once and the TV keeps itself up to date: every merge to `main` publishes a release, and the TV installs it at boot or within 6 hours.
+
+```sh
+sh scripts/install-updater.sh <tv-ip>
+```
+
+Details, including the token needed while the repo is private: [docs/auto-update.md](docs/auto-update.md).
+
 ## Configure
 
 Put your config at **`/home/root/.lg-custom-launcher/config.json`** on the TV. That folder survives app updates.
@@ -73,6 +83,7 @@ See [docs/autostart.md](docs/autostart.md). Short version: `sh scripts/install-a
 ## Roadmap
 
 - [x] Repo, build to `.ipk`, CI, releases
+- [x] Auto-updater: TVs install new releases on their own
 - [x] Config schema + validation with on-screen errors
 - [x] D-pad / magic-remote focus engine
 - [ ] Launcher UI: tile grid + widget area

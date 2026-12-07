@@ -34,7 +34,7 @@ npm run deploy     # build + install + launch on your TV (see docs/install.md)
 
 ## Releases (maintainers)
 
-Bump `version` in `package.json`, update `CHANGELOG.md`, merge, then push a tag `vX.Y.Z`. The Release workflow builds the `.ipk` and attaches it with a SHA256SUMS file.
+Every merge to `main` (except docs-only changes) publishes a release: the Release workflow builds the `.ipk`, versions it `MAJOR.MINOR.<run number>` and attaches it with a SHA256SUMS file. TVs with the [auto-updater](docs/auto-update.md) install it on their own. To start a new minor version, bump `version` in `package.json` (for example to `0.1.0`) and update `CHANGELOG.md`.
 
 ## Code of conduct
 

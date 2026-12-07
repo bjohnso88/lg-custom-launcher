@@ -1,14 +1,21 @@
 name: Release
 
-# Push a tag like v0.1.0 (matching package.json "version") to publish a release
-# with the .ipk attached. "Run workflow" by hand makes a draft release instead.
+# Every merge to main publishes a release with the .ipk attached. TVs running the
+# auto-updater (docs/auto-update.md) install it on their next check.
+# The version is MAJOR.MINOR from package.json plus this workflow's run number,
+# so it always goes up. "Run workflow" by hand makes a draft release instead.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -21,21 +28,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Check tag matches package.json
-        if: github.event_name == 'push'
+      - name: Pick version
+        id: ver
         run: |
-          v=$(node -p "require('./package.json').version")
-          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package.json v$v"; exit 1; }
+          base=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          echo "version=$base.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
       - run: npm run package
+        env:
+          APP_VERSION: ${{ steps.ver.outputs.version }}
+      - name: Check the bundle is safe for webOS 5 (Chromium 68)
+        run: node -e "require('acorn').parse(require('fs').readFileSync('build/assets/app.js','utf8'),{ecmaVersion:2019})"
       - name: Checksums
         run: cd out && sha256sum *.ipk > SHA256SUMS
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
         run: |
-          v=$(node -p "require('./package.json').version")
           if [ "${{ github.event_name }}" = "push" ]; then
-            gh release create "$GITHUB_REF_NAME" out/*.ipk out/SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "v$V" out/*.ipk out/SHA256SUMS --title "v$V" --target "$GITHUB_SHA" --generate-notes --latest
           else
-            gh release create "v$v-draft-$GITHUB_RUN_NUMBER" out/*.ipk out/SHA256SUMS --draft --title "Draft v$v" --target "$GITHUB_SHA" --generate-notes
+            gh release create "v$V-draft" out/*.ipk out/SHA256SUMS --draft --title "Draft v$V" --target "$GITHUB_SHA" --generate-notes
           fi
