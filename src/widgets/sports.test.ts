@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterTeams, gameLine, parseScoreboard, scoreboardUrl, sortGames } from './sports';
+import { filterTeams, gameLine, parseScoreboard, scoreboardUrl, sortGames, teamRank } from './sports';
 
 const team = (abbr: string, name: string, homeAway: string, score?: string) => ({
   homeAway,
@@ -72,6 +72,33 @@ describe('sports scores', () => {
 
   it('puts live games first, then upcoming by start time, then finished', () => {
     expect(sortGames(parseScoreboard('nfl', data)).map((g) => g.id)).toEqual(['3', '2', '4', '1']);
+  });
+
+  it('ranks games by the order of your teams within live / upcoming / finished', () => {
+    const games = parseScoreboard('nfl', data);
+    const teams = ['Dolphins', 'Bills', 'Eagles'];
+    expect(teamRank(games[1], teams)).toBe(1);
+    expect(teamRank(games[2], teams)).toBe(-1);
+    // upcoming: MIA (rank 0) before BUF (rank 1) even though BUF starts first
+    expect(sortGames(filterTeams(games, teams), teams).map((g) => g.id)).toEqual(['4', '2', '1']);
+  });
+
+  it('keeps only https team logos', () => {
+    const withLogo = {
+      events: [
+        event(
+          '9',
+          'pre',
+          'x',
+          '2026-12-08T00:00Z',
+          { homeAway: 'away', team: { abbreviation: 'A', logo: 'https://a.espncdn.com/a.png' } },
+          { homeAway: 'home', team: { abbreviation: 'B', logo: 'javascript:alert(1)' } },
+        ),
+      ],
+    };
+    const [g] = parseScoreboard('nhl', withLogo);
+    expect(g.away.logo).toBe('https://a.espncdn.com/a.png');
+    expect(g.home.logo).toBeUndefined();
   });
 
   it('filters by team abbreviation or name, any case', () => {

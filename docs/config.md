@@ -55,18 +55,18 @@ ssh root@<tv-ip> "luna-send -n 1 luna://com.webos.applicationManager/listApps '{
 | `clock` | `hour12` (true), `showDate` (true) |
 | `weather` | `lat`, `lon` (required), `label`, `units` (`imperial`), `refreshMin` (15). Uses [Open-Meteo](https://open-meteo.com), so no API key is needed. |
 | `feed` | `title`, `url` (required), `itemsPath` (`""`), `template` (`"{title}"`), `maxItems` (5), `refreshMin` (5) |
-| `sports` | `leagues` (required), `teams`, `display` (`box` / `ticker`), `title` (`"Scores"`), `maxGames`, `refreshMin` (2). Live scores from ESPN's public scoreboard, no API key. |
+| `sports` | `leagues` (required), `teams`, `display` (`box` / `bar`), `title` (`"Scores"`), `maxGames`, `refreshMin` (2). Live scores from ESPN's public scoreboard, no API key. |
 
 ### Sports scores
 
 ```json
-{ "type": "sports", "leagues": ["nfl", "nba", "nhl"], "teams": ["MIN", "Chiefs"], "display": "ticker" }
+{ "type": "sports", "leagues": ["nfl", "nhl", "nba"], "teams": ["Vikings", "Capitals", "Wild", "Timberwolves"], "display": "bar" }
 ```
 
 - `leagues`: any of `nfl`, `ncaaf`, `nba`, `wnba`, `ncaab`, `mlb`, `nhl`, `mls`, `epl`.
-- `teams`: optional. Only games with these teams, by abbreviation (`"MIN"`) or name (`"Chiefs"`, `"Vikings"`). Leave it out for every game.
-- `display`: `"box"` (default) sits in the widget area like the others. `"ticker"` scrolls along the bottom of the screen, under the tiles.
-- Games show live first (with a red dot), then upcoming, then finished.
+- `teams`: optional. Only games with these teams, most important first, by name (`"Vikings"`) or abbreviation (`"KC"`). Names are safer, since abbreviations repeat across leagues (`MIN` is the Vikings, Wild, Timberwolves and Twins). Leave it out for every game.
+- `display`: `"box"` (default) sits in the widget area like the others. `"bar"` is a tall scoreboard across the bottom of the screen: one card per game with team logos and scores. It scrolls slowly when there are more games than fit. Change its height with the `--bar-h` theme variable.
+- Games show live first (red dot and outline), then upcoming, then finished. Within each group, games follow the order of your `teams` list.
 
 Weather, feeds and scores refresh every `refreshMin` minutes. If a refresh fails, the widget keeps showing the last good data.
 

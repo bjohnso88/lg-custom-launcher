@@ -331,15 +331,15 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "Only games with these teams: abbreviations (\"KC\") or names (\"Chiefs\"). Empty = every game."
+          "description": "Only games with these teams, most important first: abbreviations (\"KC\") or names (\"Chiefs\"). Their games are listed in this order. Empty = every game."
         },
         "display": {
           "enum": [
             "box",
-            "ticker"
+            "bar"
           ],
           "default": "box",
-          "description": "\"box\" sits in the widget area; \"ticker\" scrolls along the bottom of the screen."
+          "description": "\"box\" sits in the widget area; \"bar\" is a tall scoreboard bar across the bottom of the screen."
         },
         "title": {
           "type": "string",

@@ -4,7 +4,7 @@ import type { LauncherConfig, Tile, Widget } from '../config/types';
 import { useFocusable } from '../nav/useFocusable';
 import { listApps, readImageAsDataUrl, type AppInfo } from '../platform/apps';
 import { isWebOS } from '../platform/luna';
-import { SportsTicker } from '../widgets/Sports';
+import { SportsBar } from '../widgets/Sports';
 import { WidgetView } from '../widgets/Widgets';
 import { iconCandidates, tileAppId } from './icons';
 
@@ -26,7 +26,7 @@ function useInstalledApps(): Map<string, AppInfo> {
   return apps;
 }
 
-const isTicker = (w: Widget) => w.type === 'sports' && w.display === 'ticker';
+const isBar = (w: Widget) => w.type === 'sports' && w.display === 'bar';
 
 interface Props {
   config: LauncherConfig;
@@ -38,11 +38,11 @@ interface Props {
 export function Launcher({ config, source, onSelectTile }: Props) {
   const columns = config.layout?.columns ?? 6;
   const apps = useInstalledApps();
-  const boxed = (config.widgets ?? []).filter((w) => !isTicker(w));
-  const tickers = (config.widgets ?? []).filter(isTicker);
+  const boxed = (config.widgets ?? []).filter((w) => !isBar(w));
+  const bars = (config.widgets ?? []).filter(isBar);
   const area = boxed.length ? (config.layout?.widgetArea ?? 'top') : 'none';
   return (
-    <div className={`launcher area-${area}${tickers.length ? ' has-ticker' : ''}`}>
+    <div className={`launcher area-${area}${bars.length ? ' has-bar' : ''}`}>
       {area !== 'none' && (
         <div className="widgets">
           {boxed.map((w, i) => (
@@ -58,8 +58,8 @@ export function Launcher({ config, source, onSelectTile }: Props) {
         </div>
         {config.tiles.length === 0 && <div className="empty dim">No tiles yet. Add some to config.json.</div>}
       </div>
-      {tickers.map((w, i) => (
-        <SportsTicker key={`ticker-${i}`} widget={w as Extract<Widget, { type: 'sports' }>} />
+      {bars.map((w, i) => (
+        <SportsBar key={`bar-${i}`} widget={w as Extract<Widget, { type: 'sports' }>} />
       ))}
     </div>
   );

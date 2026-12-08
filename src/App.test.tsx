@@ -105,13 +105,16 @@ describe('launcher screen', () => {
     expect(host.querySelector('[data-tile="plex"] .tile-mono')?.textContent).toBe('P');
   });
 
-  it('scrolls live scores along the bottom, live games first', async () => {
+  it('shows a scoreboard bar along the bottom, live games first', async () => {
     result = { ok: true, config: full as never, source: 'user', where: 'test' };
     await render();
-    const items = [...host.querySelectorAll('.ticker .ticker-copy:first-child .ticker-item')].map((e) => e.textContent);
-    expect(items).toEqual(['NFLKC 24 – 17 BUF · Q3 4:12', 'NBALAL 99 – 101 BOS · Final']);
-    expect(host.querySelector('.ticker .game.in .live-dot')).not.toBeNull();
-    expect(host.querySelector('.launcher.has-ticker')).not.toBeNull();
+    const cards = [...host.querySelectorAll('.sports-bar .bar-copy:first-child .bar-card')];
+    expect(cards.map((c) => c.querySelector('.bar-status')?.textContent)).toEqual(['NFLQ3 4:12', 'NBAFinal']);
+    expect([...cards[0].querySelectorAll('.bar-abbr')].map((e) => e.textContent)).toEqual(['KC', 'BUF']);
+    expect([...cards[0].querySelectorAll('.bar-score')].map((e) => e.textContent)).toEqual(['24', '17']);
+    expect(cards[0].querySelector('.live-dot')).not.toBeNull();
+    expect(cards[1].className).toContain('loser-away'); // LAL lost 99–101
+    expect(host.querySelector('.launcher.has-bar')).not.toBeNull();
   });
 
   it('starts on the configured tile, or the first tile if that id is unknown', async () => {
