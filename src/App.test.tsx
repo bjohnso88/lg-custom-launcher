@@ -7,6 +7,11 @@ import full from '../examples/config.full.json';
 const lunaCall = vi.fn<(...args: unknown[]) => Promise<{ returnValue: boolean; apps?: unknown[] }>>(async () => ({
   returnValue: true,
 }));
+// HDMI 2 (PS5 tile) has nothing plugged in; HDMI 3 (PC tile) does.
+const inputs = [
+  { id: 'HDMI_2', connected: false },
+  { id: 'HDMI_3', connected: true },
+];
 const installed = [
   { id: 'cdp-30', title: 'Plex', largeIcon: 'plex-large.png', folderPath: '/media/cryptofs/apps/usr/palm/applications/cdp-30', bgColor: '#282a2d' },
   { id: 'com.webos.app.hdmi3', title: 'HDMI 3', icon: '/usr/palm/applications/com.webos.app.hdmi3/icon.png' },
@@ -57,7 +62,11 @@ beforeEach(() => {
   root = createRoot(host);
   lunaCall.mockClear();
   lunaCall.mockImplementation(async (uri) =>
-    String(uri).endsWith('/listApps') ? { returnValue: true, apps: installed } : { returnValue: true },
+    String(uri).endsWith('/listApps')
+      ? { returnValue: true, apps: installed }
+      : String(uri).endsWith('/getAllInputStatus')
+        ? { returnValue: true, devices: inputs }
+        : { returnValue: true },
   );
   globalThis.fetch = vi.fn(async (url: string | URL | Request) => {
     const u = String(url);
@@ -103,6 +112,18 @@ describe('launcher screen', () => {
     await act(async () => img('plex')!.dispatchEvent(new Event('error')));
     expect(img('plex')).toBeNull();
     expect(host.querySelector('[data-tile="plex"] .tile-mono')?.textContent).toBe('P');
+  });
+
+  it('grays out HDMI tiles with nothing connected, and they still switch', async () => {
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    const ps5 = host.querySelector('[data-tile="ps5"]') as HTMLElement;
+    expect(ps5.className).toContain('disconnected');
+    expect(ps5.querySelector('.tile-x')).not.toBeNull();
+    expect(host.querySelector('[data-tile="pc"]')!.className).not.toContain('disconnected');
+    expect(host.querySelector('[data-tile="youtube"]')!.className).not.toContain('disconnected');
+    await act(async () => ps5.click());
+    expect(lunaCall).toHaveBeenLastCalledWith('luna://com.webos.applicationManager/launch', { id: 'com.webos.app.hdmi2' });
   });
 
   it('shows a scoreboard bar along the bottom, live games first', async () => {

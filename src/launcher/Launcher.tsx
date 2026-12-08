@@ -3,6 +3,7 @@ import type { ConfigSource } from '../config/loadConfig';
 import type { LauncherConfig, Tile, Widget } from '../config/types';
 import { useFocusable } from '../nav/useFocusable';
 import { listApps, readImageAsDataUrl, type AppInfo } from '../platform/apps';
+import { getInputStatus } from '../platform/inputs';
 import { isWebOS } from '../platform/luna';
 import { SportsBar } from '../widgets/Sports';
 import { WidgetView } from '../widgets/Widgets';
@@ -26,6 +27,32 @@ function useInstalledApps(): Map<string, AppInfo> {
   return apps;
 }
 
+const NO_INPUTS = new Map<string, boolean>();
+const INPUT_POLL_MS = 15_000;
+
+/**
+ * Which HDMI inputs have something connected; checked now and every 15 seconds,
+ * so plugging in a console updates its tile. Empty if the TV can't say.
+ */
+function useInputStatus(): Map<string, boolean> {
+  const [inputs, setInputs] = useState(NO_INPUTS);
+  useEffect(() => {
+    let live = true;
+    const check = () =>
+      getInputStatus().then(
+        (s) => live && setInputs(s),
+        (e: Error) => console.warn('getAllInputStatus failed:', e.message),
+      );
+    check();
+    const timer = setInterval(check, INPUT_POLL_MS);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, []);
+  return inputs;
+}
+
 const isBar = (w: Widget) => w.type === 'sports' && w.display === 'bar';
 
 interface Props {
@@ -38,6 +65,7 @@ interface Props {
 export function Launcher({ config, source, onSelectTile }: Props) {
   const columns = config.layout?.columns ?? 6;
   const apps = useInstalledApps();
+  const inputs = useInputStatus();
   const boxed = (config.widgets ?? []).filter((w) => !isBar(w));
   const bars = (config.widgets ?? []).filter(isBar);
   const area = boxed.length ? (config.layout?.widgetArea ?? 'top') : 'none';
@@ -53,7 +81,14 @@ export function Launcher({ config, source, onSelectTile }: Props) {
       <div className="tiles-wrap">
         <div className="tiles" style={{ gridTemplateColumns: `repeat(${columns}, var(--tile-w))` }}>
           {config.tiles.map((t) => (
-            <TileView key={t.id} tile={t} source={source} apps={apps} onSelect={() => onSelectTile(t)} />
+            <TileView
+              key={t.id}
+              tile={t}
+              source={source}
+              apps={apps}
+              disconnected={t.action.type === 'switchInput' && inputs.get(t.action.input) === false}
+              onSelect={() => onSelectTile(t)}
+            />
           ))}
         </div>
         {config.tiles.length === 0 && <div className="empty dim">No tiles yet. Add some to config.json.</div>}
@@ -69,10 +104,12 @@ interface TileProps {
   tile: Tile;
   source: ConfigSource;
   apps: Map<string, AppInfo>;
+  /** An HDMI tile whose input the TV reports as having nothing connected. */
+  disconnected: boolean;
   onSelect: () => void;
 }
 
-function TileView({ tile, source, apps, onSelect }: TileProps) {
+function TileView({ tile, source, apps, disconnected, onSelect }: TileProps) {
   const { ref, focused } = useFocusable<HTMLDivElement>(`tile-${tile.id}`, onSelect);
   const candidates = iconCandidates(tile, source, apps);
   const key = candidates.join('|');
@@ -108,8 +145,8 @@ function TileView({ tile, source, apps, onSelect }: TileProps) {
   return (
     <div
       ref={ref}
-      className={`tile${focused ? ' focused' : ''}${url ? ' has-icon' : ''}`}
-      style={color ? { background: color } : undefined}
+      className={`tile${focused ? ' focused' : ''}${url ? ' has-icon' : ''}${disconnected ? ' disconnected' : ''}`}
+      style={color && !disconnected ? { background: color } : undefined}
       data-tile={tile.id}
     >
       {url ? (
@@ -118,6 +155,11 @@ function TileView({ tile, source, apps, onSelect }: TileProps) {
         <div className="tile-mono">{tile.label.slice(0, 1).toUpperCase()}</div>
       )}
       <div className="tile-label">{tile.label}</div>
+      {disconnected && (
+        <div className="tile-x" title="Nothing connected">
+          ✕
+        </div>
+      )}
     </div>
   );
 }
