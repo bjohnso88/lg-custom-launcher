@@ -30,8 +30,16 @@ export interface Game {
   /** "Q3 4:12", "Final", "Sun 1:00 PM", … as ESPN words it. */
   status: string;
   start: number;
-  away: { abbr: string; name: string; score?: string };
-  home: { abbr: string; name: string; score?: string };
+  away: TeamSide;
+  home: TeamSide;
+}
+
+export interface TeamSide {
+  abbr: string;
+  name: string;
+  score?: string;
+  /** Team logo URL from ESPN. */
+  logo?: string;
 }
 
 interface RawCompetitor {
@@ -41,6 +49,7 @@ interface RawCompetitor {
     abbreviation?: string;
     displayName?: string;
     shortDisplayName?: string;
+    logo?: string;
   };
 }
 
@@ -51,12 +60,13 @@ interface RawEvent {
   competitions?: { competitors?: RawCompetitor[] }[];
 }
 
-function team(c: RawCompetitor | undefined) {
+function team(c: RawCompetitor | undefined): TeamSide {
   const t = c?.team ?? {};
   return {
     abbr: t.abbreviation ?? '?',
     name: t.displayName ?? t.shortDisplayName ?? t.abbreviation ?? '?',
     score: c?.score,
+    logo: typeof t.logo === 'string' && /^https:\/\//.test(t.logo) ? t.logo : undefined,
   };
 }
 
@@ -83,20 +93,36 @@ export function parseScoreboard(league: League, data: unknown): Game[] {
   return games;
 }
 
-/** Keeps games involving one of `teams` (abbreviations or names, any case); all games when empty. */
+const matches = (want: string, side: TeamSide) =>
+  want === side.abbr.toLowerCase() || side.name.toLowerCase().includes(want);
+
+/**
+ * Where a game ranks among `teams` (abbreviations or names, any case): 0 for a
+ * game with the first team, 1 for the second, …; -1 when it has none of them.
+ */
+export function teamRank(g: Game, teams: string[] | undefined): number {
+  const want = (teams ?? []).map((t) => t.trim().toLowerCase());
+  return want.findIndex((w) => matches(w, g.away) || matches(w, g.home));
+}
+
+/** Keeps games involving one of `teams`; all games when the list is empty. */
 export function filterTeams(games: Game[], teams: string[] | undefined): Game[] {
   if (!teams?.length) return games;
-  const want = teams.map((t) => t.trim().toLowerCase());
-  const hit = (s: { abbr: string; name: string }) =>
-    want.some((w) => w === s.abbr.toLowerCase() || s.name.toLowerCase().includes(w));
-  return games.filter((g) => hit(g.away) || hit(g.home));
+  return games.filter((g) => teamRank(g, teams) >= 0);
 }
 
 const ORDER: Record<GameState, number> = { in: 0, pre: 1, post: 2 };
 
-/** Live games first, then upcoming (soonest first), then finished. */
-export function sortGames(games: Game[]): Game[] {
-  return games.slice().sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.start - b.start);
+/**
+ * Live games first, then upcoming, then finished. Within each, games with
+ * teams earlier in `teams` come first, then by start time (soonest first).
+ */
+export function sortGames(games: Game[], teams?: string[]): Game[] {
+  const rank = (g: Game) => {
+    const r = teamRank(g, teams);
+    return r < 0 ? Number.MAX_SAFE_INTEGER : r;
+  };
+  return games.slice().sort((a, b) => ORDER[a.state] - ORDER[b.state] || rank(a) - rank(b) || a.start - b.start);
 }
 
 export function gameLine(g: Game): string {

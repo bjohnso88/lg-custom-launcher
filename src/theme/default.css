@@ -16,6 +16,7 @@
   --tile-h: 150px;
   --widget-w: 460px; /* widget column when layout.widgetArea is "left" */
   --widget-h: 180px;
+  --bar-h: 210px; /* sports bar along the bottom */
   --focus-scale: 1.08;
   --font: 'LG Smart UI', 'Helvetica Neue', Arial, sans-serif;
   --safe: 64px; /* keep content away from overscan edges */
@@ -227,38 +228,60 @@ h2 { font-size: 36px; font-weight: 400; margin: 0 0 16px; }
 }
 .game.post { color: var(--text-dim); }
 
-/* Sports ticker: a strip under the tiles, across the whole width. */
-.launcher.has-ticker.area-top { grid-template-rows: auto 1fr auto; }
-.launcher.has-ticker.area-none { grid-template-rows: 1fr auto; }
-.launcher.has-ticker.area-left { grid-template-rows: 1fr auto; }
-.ticker {
+/* Sports bar: a tall scoreboard across the whole width, under the tiles. */
+.launcher.has-bar.area-top { grid-template-rows: auto 1fr auto; }
+.launcher.has-bar.area-none { grid-template-rows: 1fr auto; }
+.launcher.has-bar.area-left { grid-template-rows: 1fr auto; }
+.sports-bar {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  height: 64px;
+  height: var(--bar-h);
   background: var(--surface);
   border-radius: var(--radius);
   overflow: hidden;
-  font-size: 26px;
 }
-.ticker-label {
-  flex: none;
-  padding: 0 24px;
+.bar-window { height: 100%; overflow: hidden; white-space: nowrap; padding: 18px 0; }
+.bar-track { display: inline-block; height: 100%; }
+.bar-track.scrolling { animation: bar-scroll linear infinite; }
+.bar-copy { display: inline-block; height: 100%; padding-left: 18px; }
+.bar-card {
+  display: inline-block;
+  vertical-align: top;
+  width: 320px;
   height: 100%;
-  line-height: 64px;
+  margin-right: 18px;
+  padding: 14px 22px;
+  border-radius: calc(var(--radius) - 4px);
   background: var(--surface-2);
-  color: var(--accent);
-  font-size: 22px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
-.ticker-window { flex: 1; overflow: hidden; white-space: nowrap; }
-.ticker-track { display: inline-block; animation: ticker linear infinite; }
-.ticker-copy { display: inline-block; }
-.ticker-item { display: inline-block; margin: 0 28px; }
-.ticker-item > b { color: var(--text-dim); font-weight: 600; font-size: 20px; margin-right: 12px; }
-.ticker-empty { padding: 0 24px; color: var(--text-dim); }
-@keyframes ticker {
+.bar-card.in { box-shadow: inset 0 0 0 3px var(--danger); }
+.bar-status { font-size: 22px; color: var(--text-dim); margin-bottom: 10px; overflow: hidden; text-overflow: ellipsis; }
+.bar-card.in .bar-status { color: var(--text); }
+.bar-league { font-weight: 600; margin-right: 10px; letter-spacing: 0.06em; }
+.bar-team { height: 52px; line-height: 52px; font-size: 32px; }
+.bar-logo {
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  margin-right: 16px;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.bar-logo-text {
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 44px;
+  text-align: center;
+}
+.bar-abbr { font-weight: 600; }
+.bar-score { float: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-card.post { color: var(--text); } /* winner stays bright; only the loser dims */
+.bar-card.loser-away .bar-team:nth-child(2),
+.bar-card.loser-home .bar-team:nth-child(3) { color: var(--text-dim); }
+.bar-empty { padding: 0 32px; line-height: calc(var(--bar-h) - 36px); font-size: 28px; color: var(--text-dim); }
+.bar-title { color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-size: 22px; margin-right: 24px; }
+@keyframes bar-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }

@@ -3,7 +3,8 @@
 ## Unreleased
 
 - App logos: tiles show the real logo and brand color of the app they open, read from the apps installed on the TV (HDMI tiles use the input icon). A config `icon` still wins; the first letter is the last fallback.
-- Sports scores widget (ESPN, no API key): NFL, college football, NBA, WNBA, college basketball, MLB, NHL, MLS, Premier League; filter by team; show as a box or as a ticker scrolling along the bottom.
+- Sports scores widget (ESPN, no API key): NFL, college football, NBA, WNBA, college basketball, MLB, NHL, MLS, Premier League; list your teams in order of importance; show as a box, or as a tall scoreboard bar along the bottom with team logos.
+- The built-in config follows the Vikings, Capitals, Wild and Timberwolves.
 - Always dark: the light theme is gone. `"preset": "dark"` is still accepted; `"light"` is now a config error.
 - Launcher UI: tile grid from `config.json` (columns, colors, icons with a letter fallback, startup focus) and a widget area on top, on the left, or hidden.
 - Tile actions: open an app, or switch HDMI input via the TV's input apps.

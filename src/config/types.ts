@@ -39,7 +39,7 @@ export type Widget =
       type: 'sports';
       leagues: League[];
       teams?: string[];
-      display?: 'box' | 'ticker';
+      display?: 'box' | 'bar';
       title?: string;
       maxGames?: number;
       refreshMin?: number;

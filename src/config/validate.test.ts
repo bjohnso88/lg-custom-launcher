@@ -42,6 +42,7 @@ describe('validateConfig', () => {
   it('checks sports widgets', () => {
     const ok = validateConfig({ version: 1, tiles: [], widgets: [{ type: 'sports', leagues: ['nfl'] }] });
     expect(ok.ok && ok.config.widgets?.[0]).toMatchObject({ display: 'box', refreshMin: 2 });
+    expect(validateConfig({ version: 1, tiles: [], widgets: [{ type: 'sports', leagues: ['nhl'], display: 'bar' }] }).ok).toBe(true);
     const bad = validateConfig({ version: 1, tiles: [], widgets: [{ type: 'sports', leagues: ['xfl'] }] });
     expect(!bad.ok && bad.errors.join('\n')).toContain('/widgets/0/leagues/0');
   });
