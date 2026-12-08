@@ -1,5 +1,7 @@
 // Hand-kept in step with schema.json (validate.test.ts checks the examples against both).
 
+import type { League } from '../widgets/sports';
+
 export type HdmiInput = 'HDMI_1' | 'HDMI_2' | 'HDMI_3' | 'HDMI_4';
 
 export type TileAction =
@@ -32,11 +34,25 @@ export type Widget =
       template?: string;
       maxItems?: number;
       refreshMin?: number;
+    }
+  | {
+      type: 'sports';
+      leagues: League[];
+      teams?: string[];
+      display?: 'box' | 'ticker';
+      title?: string;
+      maxGames?: number;
+      refreshMin?: number;
     };
 
 export interface LauncherConfig {
   version: 1;
-  theme?: { preset?: 'dark' | 'light'; vars?: Record<string, string>; background?: string };
+  theme?: {
+    /** Only "dark" exists; the launcher is always dark. Kept so older configs still load. */
+    preset?: 'dark';
+    vars?: Record<string, string>;
+    background?: string;
+  };
   layout?: { columns?: number; widgetArea?: 'top' | 'left' | 'none' };
   tiles: Tile[];
   widgets?: Widget[];

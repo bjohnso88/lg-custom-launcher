@@ -15,7 +15,7 @@ The source of truth is [`src/config/schema.json`](../src/config/schema.json). Ad
 | `version` | yes | Always `1` for now. |
 | `tiles` | yes | Array of tiles, in display order. |
 | `widgets` | no | Array of widgets for the widget area. |
-| `theme` | no | `preset` (`dark` / `light`), `vars` (CSS variable overrides), `background` (color or image URL). |
+| `theme` | no | `vars` (CSS variable overrides), `background` (color or image URL). The launcher is always dark; `"preset": "dark"` is still accepted so older configs load. |
 | `layout` | no | `columns` (1–12, default 6), `widgetArea` (`top` / `left` / `none`, default `top`). |
 | `startup` | no | `focusTileId`: which tile has focus when the launcher opens. |
 
@@ -28,7 +28,9 @@ The source of truth is [`src/config/schema.json`](../src/config/schema.json). Ad
 
 `id` must be unique (letters, numbers, `-`, `_`). `icon` and `color` are optional.
 
-- **`icon`**: an image URL, an absolute path on the TV, or a path relative to the config folder (`"icons/netflix.png"` means `/home/root/.lg-custom-launcher/icons/netflix.png`). If the image can't load, the tile shows the label's first letter instead.
+- **Logos come for free.** A tile with no `icon` shows the logo of the app it opens, taken from the app installed on the TV, on that app's own brand color. HDMI tiles use the TV's input icon. If an app's logo can't be read directly, the launcher reads it as root through Homebrew Channel. A tile whose app has no logo shows the label's first letter.
+- **`icon`** (optional, to use your own image instead): an image URL, an absolute path on the TV, or a path relative to the config folder (`"icons/netflix.png"` means `/home/root/.lg-custom-launcher/icons/netflix.png`). If it can't load, the app's own logo is used, then the first letter.
+- **`color`** (optional): overrides the app's brand color behind the tile.
 - **`color`**: the tile's background, any CSS color.
 
 `startup.focusTileId` picks the tile that has focus when the launcher opens. If it doesn't match a tile, the first tile gets focus.
@@ -53,8 +55,20 @@ ssh root@<tv-ip> "luna-send -n 1 luna://com.webos.applicationManager/listApps '{
 | `clock` | `hour12` (true), `showDate` (true) |
 | `weather` | `lat`, `lon` (required), `label`, `units` (`imperial`), `refreshMin` (15). Uses [Open-Meteo](https://open-meteo.com), so no API key is needed. |
 | `feed` | `title`, `url` (required), `itemsPath` (`""`), `template` (`"{title}"`), `maxItems` (5), `refreshMin` (5) |
+| `sports` | `leagues` (required), `teams`, `display` (`box` / `ticker`), `title` (`"Scores"`), `maxGames`, `refreshMin` (2). Live scores from ESPN's public scoreboard, no API key. |
 
-Weather and feeds refresh every `refreshMin` minutes. If a refresh fails, the widget keeps showing the last good data.
+### Sports scores
+
+```json
+{ "type": "sports", "leagues": ["nfl", "nba", "nhl"], "teams": ["MIN", "Chiefs"], "display": "ticker" }
+```
+
+- `leagues`: any of `nfl`, `ncaaf`, `nba`, `wnba`, `ncaab`, `mlb`, `nhl`, `mls`, `epl`.
+- `teams`: optional. Only games with these teams, by abbreviation (`"MIN"`) or name (`"Chiefs"`, `"Vikings"`). Leave it out for every game.
+- `display`: `"box"` (default) sits in the widget area like the others. `"ticker"` scrolls along the bottom of the screen, under the tiles.
+- Games show live first (with a red dot), then upcoming, then finished.
+
+Weather, feeds and scores refresh every `refreshMin` minutes. If a refresh fails, the widget keeps showing the last good data.
 
 **Feed example:** for a response like `{"data": {"items": [{"title": "…", "score": 3}]}}`, use `"itemsPath": "data.items"` and `"template": "{title} ({score})"`. The URL must allow cross-origin requests from the TV.
 

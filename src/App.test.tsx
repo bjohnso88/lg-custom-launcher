@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LoadResult } from './config/loadConfig';
 import full from '../examples/config.full.json';
 
-const lunaCall = vi.fn<(...args: unknown[]) => Promise<{ returnValue: boolean }>>(async () => ({ returnValue: true }));
+const lunaCall = vi.fn<(...args: unknown[]) => Promise<{ returnValue: boolean; apps?: unknown[] }>>(async () => ({
+  returnValue: true,
+}));
+const installed = [
+  { id: 'cdp-30', title: 'Plex', largeIcon: 'plex-large.png', folderPath: '/media/cryptofs/apps/usr/palm/applications/cdp-30', bgColor: '#282a2d' },
+  { id: 'com.webos.app.hdmi3', title: 'HDMI 3', icon: '/usr/palm/applications/com.webos.app.hdmi3/icon.png' },
+];
 vi.mock('./platform/luna', () => ({
   isWebOS: false,
   lunaCall: (...a: unknown[]) => lunaCall(...a),
@@ -16,6 +22,21 @@ let result: LoadResult;
 vi.mock('./config/loadConfig', () => ({ loadConfig: async () => result }));
 
 const { default: App } = await import('./App');
+
+function scoreboard(league: string) {
+  const team = (abbr: string, homeAway: string, score: string) => ({ homeAway, score, team: { abbreviation: abbr, displayName: abbr } });
+  return league === 'nfl'
+    ? {
+        events: [
+          { id: '1', date: '2026-12-08T01:20Z', status: { type: { state: 'in', shortDetail: 'Q3 4:12' } }, competitions: [{ competitors: [team('BUF', 'home', '17'), team('KC', 'away', '24')] }] },
+        ],
+      }
+    : {
+        events: [
+          { id: '2', date: '2026-12-08T00:00Z', status: { type: { state: 'post', shortDetail: 'Final' } }, competitions: [{ competitors: [team('BOS', 'home', '101'), team('LAL', 'away', '99')] }] },
+        ],
+      };
+}
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement;
@@ -35,11 +56,16 @@ beforeEach(() => {
   document.body.appendChild(host);
   root = createRoot(host);
   lunaCall.mockClear();
+  lunaCall.mockImplementation(async (uri) =>
+    String(uri).endsWith('/listApps') ? { returnValue: true, apps: installed } : { returnValue: true },
+  );
   globalThis.fetch = vi.fn(async (url: string | URL | Request) => {
     const u = String(url);
     const body = u.includes('open-meteo')
       ? { current: { temperature_2m: 28.6, weather_code: 71 }, daily: { temperature_2m_max: [31], temperature_2m_min: [19] } }
-      : { hits: [{ title: 'First story' }, { title: 'Second story' }] };
+      : u.includes('espn.com')
+        ? scoreboard(u.includes('/nfl/') ? 'nfl' : 'nba')
+        : { hits: [{ title: 'First story' }, { title: 'Second story' }] };
     return new Response(JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
 });
@@ -59,6 +85,33 @@ describe('launcher screen', () => {
     expect(host.querySelector('.weather-temp')?.textContent).toBe('29°F');
     expect(host.querySelector('.widget-weather')?.textContent).toContain('Snow · H 31° L 19°');
     expect([...host.querySelectorAll('.feed-lines li')].map((e) => e.textContent)).toEqual(['First story', 'Second story']);
+  });
+
+  it("shows installed apps' logos, then the letter when a logo won't load", async () => {
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    const img = (id: string) => host.querySelector(`[data-tile="${id}"] img`) as HTMLImageElement | null;
+    // Plex: relative icon from the app's own folder, plus its brand color (no color in config)
+    expect(img('plex')?.getAttribute('src')).toBe('file:///media/cryptofs/apps/usr/palm/applications/cdp-30/plex-large.png');
+    expect((host.querySelector('[data-tile="plex"]') as HTMLElement).style.background).toContain('rgb(40, 42, 45)');
+    // HDMI 3 tile uses the HDMI app's icon; HDMI 2 isn't in the list, so it gets a letter
+    expect(img('pc')?.getAttribute('src')).toBe('file:///usr/palm/applications/com.webos.app.hdmi3/icon.png');
+    expect(host.querySelector('[data-tile="ps5"] .tile-mono')?.textContent).toBe('P');
+    // a config color wins over the app's
+    expect((host.querySelector('[data-tile="youtube"]') as HTMLElement).style.background).toContain('rgb(196, 48, 43)');
+    // a logo that fails to load falls back to the letter
+    await act(async () => img('plex')!.dispatchEvent(new Event('error')));
+    expect(img('plex')).toBeNull();
+    expect(host.querySelector('[data-tile="plex"] .tile-mono')?.textContent).toBe('P');
+  });
+
+  it('scrolls live scores along the bottom, live games first', async () => {
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    const items = [...host.querySelectorAll('.ticker .ticker-copy:first-child .ticker-item')].map((e) => e.textContent);
+    expect(items).toEqual(['NFLKC 24 – 17 BUF · Q3 4:12', 'NBALAL 99 – 101 BOS · Final']);
+    expect(host.querySelector('.ticker .game.in .live-dot')).not.toBeNull();
+    expect(host.querySelector('.launcher.has-ticker')).not.toBeNull();
   });
 
   it('starts on the configured tile, or the first tile if that id is unknown', async () => {
@@ -106,7 +159,7 @@ describe('launcher screen', () => {
     await flush();
     const info = host.querySelector('.info-panel')?.textContent ?? '';
     expect(info).toContain('OLED55CXPUA');
-    expect(info).toContain('5 tiles, 3 widgets');
+    expect(info).toContain('5 tiles, 4 widgets');
     await key(406);
     expect(host.querySelector('.info-panel')).toBeNull();
   });

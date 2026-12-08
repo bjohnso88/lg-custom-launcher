@@ -7,6 +7,10 @@ export async function mockCall(uri: string, params: Record<string, unknown>): Pr
   if (uri.endsWith('/getSystemInfo')) {
     return { returnValue: true, modelName: 'DESKTOP-MOCK', firmwareVersion: '0.0.0', sdkVersion: 'mock' };
   }
+  if (uri.endsWith('/listApps')) {
+    // Desktop previews can set window.__mockApps to show app logos.
+    return { returnValue: true, apps: (window as { __mockApps?: unknown[] }).__mockApps ?? [] };
+  }
   if (uri.endsWith('hbchannel.service/exec')) {
     // No user config on desktop: behave like the file is missing.
     return { returnValue: false, errorText: 'mock: no Homebrew Channel on desktop' };

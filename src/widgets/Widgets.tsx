@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Widget } from '../config/types';
 import { feedLines } from './feed';
+import { SportsBox, SportsTicker } from './Sports';
 import { usePolledJson } from './usePolledJson';
 import { describeWeather, parseWeather, weatherUrl } from './weather';
 
@@ -12,6 +13,8 @@ export function WidgetView({ widget }: { widget: Widget }) {
       return <WeatherWidget widget={widget} />;
     case 'feed':
       return <FeedWidget widget={widget} />;
+    case 'sports':
+      return widget.display === 'ticker' ? <SportsTicker widget={widget} /> : <SportsBox widget={widget} />;
   }
 }
 

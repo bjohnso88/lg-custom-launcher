@@ -1,9 +1,8 @@
 import type { LauncherConfig } from '../config/types';
 
-/** Applies config.theme to the document: preset, CSS variable overrides, background. */
+/** Applies config.theme to the document: CSS variable overrides and background. The launcher is always dark. */
 export function applyTheme(theme: LauncherConfig['theme']): void {
   const root = document.documentElement;
-  root.dataset.preset = theme?.preset ?? 'dark';
   for (const [name, value] of Object.entries(theme?.vars ?? {})) root.style.setProperty(name, value);
   const bg = theme?.background;
   if (bg) {

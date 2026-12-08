@@ -21,14 +21,6 @@
   --safe: 64px; /* keep content away from overscan edges */
 }
 
-:root[data-preset='light'] {
-  --bg: #eef0f4;
-  --surface: #ffffff;
-  --surface-2: #e2e5ec;
-  --text: #11141b;
-  --text-dim: #5b6274;
-}
-
 * { box-sizing: border-box; }
 
 /*
@@ -134,7 +126,6 @@ h2 { font-size: 36px; font-weight: 400; margin: 0 0 16px; }
   line-height: calc(var(--tile-h) - 56px);
   color: rgba(255, 255, 255, 0.85);
 }
-:root[data-preset='light'] .tile-mono { color: rgba(0, 0, 0, 0.6); }
 .tile-label {
   position: absolute;
   left: 12px;
@@ -219,4 +210,55 @@ h2 { font-size: 36px; font-weight: 400; margin: 0 0 16px; }
 .btn.focused {
   transform: scale(var(--focus-scale));
   box-shadow: 0 0 0 4px var(--accent), 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Tiles showing an app logo: the label sits on the app's own color, keep it readable. */
+.tile.has-icon .tile-label { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+
+/* Sports */
+.live-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-right: 10px;
+  vertical-align: 3px;
+}
+.game.post { color: var(--text-dim); }
+
+/* Sports ticker: a strip under the tiles, across the whole width. */
+.launcher.has-ticker.area-top { grid-template-rows: auto 1fr auto; }
+.launcher.has-ticker.area-none { grid-template-rows: 1fr auto; }
+.launcher.has-ticker.area-left { grid-template-rows: 1fr auto; }
+.ticker {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 26px;
+}
+.ticker-label {
+  flex: none;
+  padding: 0 24px;
+  height: 100%;
+  line-height: 64px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ticker-window { flex: 1; overflow: hidden; white-space: nowrap; }
+.ticker-track { display: inline-block; animation: ticker linear infinite; }
+.ticker-copy { display: inline-block; }
+.ticker-item { display: inline-block; margin: 0 28px; }
+.ticker-item > b { color: var(--text-dim); font-weight: 600; font-size: 20px; margin-right: 12px; }
+.ticker-empty { padding: 0 24px; color: var(--text-dim); }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
