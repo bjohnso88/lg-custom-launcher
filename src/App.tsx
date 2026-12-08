@@ -1,94 +1,140 @@
-import { useCallback, useEffect, useState } from 'react';
-import { loadConfig, USER_CONFIG_PATH, type LoadResult } from './config/loadConfig';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { runTileAction } from './actions';
+import { loadConfig, type LoadResult } from './config/loadConfig';
+import type { Tile } from './config/types';
+import { Launcher } from './launcher/Launcher';
 import { FocusProvider } from './nav/FocusProvider';
 import { useFocusable } from './nav/useFocusable';
-import { getDeviceInfo, isWebOS, lunaCall, type DeviceInfo } from './platform/luna';
+import { Keys } from './platform/keys';
+import { getDeviceInfo, isWebOS, type DeviceInfo } from './platform/luna';
 import { applyTheme } from './theme/applyTheme';
 
-/**
- * Phase 1 "hello world": proves the app installs and runs on the TV, that
- * D-pad / magic-remote focus works, that luna calls work, and that the config
- * loads and validates. The real launcher UI replaces this in Phase 2.
- */
+declare const __APP_VERSION__: string;
+
+/** Keys that also work in a desktop browser, where there are no color buttons. */
+const DESKTOP_RELOAD = 82; // R
+const DESKTOP_INFO = 73; // I
+
 export default function App() {
-  const [device, setDevice] = useState<DeviceInfo | null>(null);
   const [cfg, setCfg] = useState<LoadResult | null>(null);
-  const [status, setStatus] = useState('');
+  const [loadCount, setLoadCount] = useState(0);
+  const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  const say = useCallback((text: string, error = false) => {
+    clearTimeout(toastTimer.current);
+    setToast({ text, error });
+    toastTimer.current = setTimeout(() => setToast(null), error ? 8000 : 3000);
+  }, []);
 
   const reload = useCallback(() => {
-    setCfg(null);
     loadConfig()
       .then((r) => {
         if (r.ok) applyTheme(r.config.theme);
         setCfg(r);
+        setLoadCount((n) => n + 1);
       })
-      .catch((e: Error) => setCfg({ ok: false, source: 'default', errors: [e.message] }));
+      .catch((e: Error) => setCfg({ ok: false, source: 'default', where: 'config', errors: [e.message] }));
   }, []);
 
-  useEffect(() => {
-    getDeviceInfo().then(setDevice, (e: Error) => setStatus(`Device info failed: ${e.message}`));
-    reload();
-  }, [reload]);
+  useEffect(reload, [reload]);
 
-  const testLaunch = () => {
-    setStatus('Launching Homebrew Channel…');
-    lunaCall('luna://com.webos.applicationManager/launch', { id: 'org.webosbrew.hbchannel' }).then(
-      () => setStatus('Launch OK'),
-      (e: Error) => setStatus(`Launch failed: ${e.message}`),
-    );
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.keyCode === Keys.RED || (!isWebOS && e.keyCode === DESKTOP_RELOAD)) {
+        reload();
+        say('Config reloaded');
+      } else if (e.keyCode === Keys.BLUE || (!isWebOS && e.keyCode === DESKTOP_INFO)) {
+        setShowInfo((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [reload, say]);
+
+  const onSelectTile = useCallback(
+    (tile: Tile) => {
+      say(`Opening ${tile.label}…`);
+      runTileAction(tile).then(
+        () => !isWebOS && say(`Opened ${tile.label} (desktop mock)`),
+        (e: Error) => say(`Couldn't open ${tile.label}: ${e.message}`, true),
+      );
+    },
+    [say],
+  );
+
+  if (!cfg) return <div className="screen" />;
+
+  const startId = cfg.ok
+    ? `tile-${cfg.config.startup?.focusTileId ?? cfg.config.tiles[0]?.id ?? ''}`
+    : 'reload';
 
   return (
-    <FocusProvider initialId="reload">
+    // Re-mount on every reload so focus goes back to the startup tile.
+    <FocusProvider key={loadCount} initialId={startId}>
       <div className="screen">
-        <h1>Hello from lg-custom-launcher</h1>
-        <div className="panel">
-          <div>Running on: {isWebOS ? 'webOS' : 'desktop browser (mock luna)'}</div>
-          <div className="dim">
-            Model {device?.modelName ?? '…'} · firmware {device?.firmwareVersion ?? '…'} · SDK{' '}
-            {device?.sdkVersion ?? '…'}
-          </div>
-          <div className="dim">{navigator.userAgent}</div>
+        {cfg.ok ? (
+          <Launcher config={cfg.config} source={cfg.source} onSelectTile={onSelectTile} />
+        ) : (
+          <ConfigErrors result={cfg} onReload={reload} />
+        )}
+        <div className="footer">
+          {cfg.ok && cfg.notice && <span className="dim">{cfg.notice}</span>}
+          <span className="hint">
+            <i className="key red" /> Reload config
+          </span>
+          <span className="hint">
+            <i className="key blue" /> Info
+          </span>
         </div>
-        <ConfigPanel result={cfg} />
-        <div className="row">
-          <Button id="reload" label="Reload config" onSelect={reload} />
-          <Button id="launch" label="Test: open Homebrew" onSelect={testLaunch} />
-        </div>
-        {status && <div className="panel">{status}</div>}
+        {toast && <div className={`toast${toast.error ? ' error' : ''}`}>{toast.text}</div>}
+        {showInfo && <InfoPanel result={cfg} />}
       </div>
     </FocusProvider>
   );
 }
 
-function ConfigPanel({ result }: { result: LoadResult | null }) {
-  if (!result) return <div className="panel dim">Loading config…</div>;
-  if (!result.ok) {
-    return (
+function ConfigErrors({ result, onReload }: { result: Extract<LoadResult, { ok: false }>; onReload: () => void }) {
+  const { ref, focused } = useFocusable<HTMLDivElement>('reload', onReload);
+  return (
+    <div className="config-errors">
+      <h1>Your config has a problem</h1>
       <div className="panel error">
-        <strong>Config error</strong> ({result.source === 'user' ? USER_CONFIG_PATH : 'built-in default'})
+        <div className="dim">{result.where}</div>
         <ul>
           {result.errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       </div>
-    );
-  }
-  return (
-    <div className="panel">
-      Config OK from {result.source === 'user' ? USER_CONFIG_PATH : 'built-in default'}:{' '}
-      {result.config.tiles.length} tiles, {result.config.widgets?.length ?? 0} widgets
-      {result.notice && <div className="dim">{result.notice}</div>}
+      <div>
+        <div ref={ref} className={`btn${focused ? ' focused' : ''}`}>
+          Fix it, then press OK to reload
+        </div>
+      </div>
     </div>
   );
 }
 
-function Button({ id, label, onSelect }: { id: string; label: string; onSelect: () => void }) {
-  const { ref, focused } = useFocusable<HTMLDivElement>(id, onSelect);
+function InfoPanel({ result }: { result: LoadResult }) {
+  const [device, setDevice] = useState<DeviceInfo | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    getDeviceInfo().then(setDevice, (e: Error) => setErr(e.message));
+  }, []);
   return (
-    <div ref={ref} className={`btn${focused ? ' focused' : ''}`}>
-      {label}
+    <div className="info-panel panel">
+      <h2>lg-custom-launcher {__APP_VERSION__}</h2>
+      <div>
+        TV: {device?.modelName ?? (err ? `unknown (${err})` : '…')} · firmware {device?.firmwareVersion ?? '…'}
+      </div>
+      <div>Running on: {isWebOS ? 'webOS' : 'desktop browser (luna calls are mocked)'}</div>
+      <div>
+        Config: {result.where}
+        {result.ok ? ` (${result.config.tiles.length} tiles, ${result.config.widgets?.length ?? 0} widgets)` : ' (has errors)'}
+      </div>
+      <div className="dim">Press the blue button again to close.</div>
     </div>
   );
 }

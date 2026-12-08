@@ -2,11 +2,24 @@
 
 A clean, config-driven home screen for **rooted LG webOS TVs**. Install one `.ipk`, drop in a `config.json`, and get your own launcher: tiles that open apps or switch HDMI inputs, plus a widget strip (clock, weather, your own JSON feeds). It can start automatically when the TV boots.
 
-> **Status: early development (v0.0.x).** Right now the app is a "hello world" that proves install, remote navigation, luna calls and config loading on the TV. The real launcher UI is next. See the [roadmap](#roadmap).
+> **Status: early development (v0.0.x).** The launcher UI works in a desktop preview: tiles, widgets, themes and remote navigation. Tile actions (opening apps, switching HDMI inputs) still need to be confirmed on a real TV. See the [roadmap](#roadmap).
 
-![Hello world build, desktop preview](docs/screenshots/hello-world-desktop.png)
+![Launcher with widgets on top (desktop preview)](docs/screenshots/launcher-top.png)
 
-<!-- TODO: replace with photos from a real TV once the launcher UI lands -->
+<!-- TODO: replace with photos from a real TV -->
+
+## Using it
+
+| Remote | What it does |
+| --- | --- |
+| Arrows / pointer | Move between tiles |
+| OK / click | Open the tile's app or HDMI input |
+| 🔴 Red | Reload `config.json` (after you edit it) |
+| 🔵 Blue | Info: TV model, launcher version, where the config came from |
+
+If `config.json` has a mistake, the launcher lists exactly what's wrong instead of a blank screen:
+
+![Config error screen](docs/screenshots/config-error.png)
 
 ## Requirements
 
@@ -68,11 +81,15 @@ With the `$schema` line, editors like VS Code autocomplete and check the file as
 
 ## Theming
 
-Everything visual is a CSS variable (`--bg`, `--surface`, `--accent`, `--radius`, `--tile-w`, …; full list in [`src/theme/default.css`](src/theme/default.css)). Override any of them from the config:
+Everything visual is a CSS variable (`--bg`, `--surface`, `--accent`, `--radius`, `--tile-w`, `--tile-h`, `--widget-w`, …; full list in [`src/theme/default.css`](src/theme/default.css)). Override any of them from the config:
 
 ```json
 "theme": { "preset": "dark", "vars": { "--accent": "#9ece6a" }, "background": "#000" }
 ```
+
+Widgets can sit on top, in a column on the left (`"layout": { "widgetArea": "left" }`), or be hidden:
+
+![Launcher with widgets on the left](docs/screenshots/launcher-left.png)
 
 ## Start on boot
 
@@ -86,9 +103,9 @@ See [docs/autostart.md](docs/autostart.md). Short version: `sh scripts/install-a
 - [x] Auto-updater: TVs install new releases on their own
 - [x] Config schema + validation with on-screen errors
 - [x] D-pad / magic-remote focus engine
-- [ ] Launcher UI: tile grid + widget area
-- [ ] Tile actions: launch app, switch HDMI input
-- [ ] Widgets: clock, weather (Open-Meteo), custom JSON feed
+- [x] Launcher UI: tile grid + widget area (top, left or none), light/dark themes
+- [x] Tile actions: launch app, switch HDMI input (desktop-tested; TV check pending)
+- [x] Widgets: clock, weather (Open-Meteo), custom JSON feed
 - [ ] Autostart verified on a cold boot
 - [ ] In-app app-ID browser
 - [ ] Research: Home button takeover

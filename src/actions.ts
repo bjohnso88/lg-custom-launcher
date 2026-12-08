@@ -1,0 +1,24 @@
+import type { Tile, TileAction } from './config/types';
+import { lunaCall } from './platform/luna';
+
+const LAUNCH = 'luna://com.webos.applicationManager/launch';
+
+/** The built-in webOS app that shows an HDMI input, e.g. HDMI_2 -> com.webos.app.hdmi2. */
+export function inputAppId(input: string): string {
+  return `com.webos.app.${input.toLowerCase().replace('_', '')}`;
+}
+
+/** The luna call a tile action makes. Kept separate so it can be tested without a TV. */
+export function actionCall(action: TileAction): { uri: string; params: Record<string, unknown> } {
+  switch (action.type) {
+    case 'launchApp':
+      return { uri: LAUNCH, params: action.params ? { id: action.appId, params: action.params } : { id: action.appId } };
+    case 'switchInput':
+      return { uri: LAUNCH, params: { id: inputAppId(action.input) } };
+  }
+}
+
+export async function runTileAction(tile: Tile): Promise<void> {
+  const { uri, params } = actionCall(tile.action);
+  await lunaCall(uri, params);
+}
