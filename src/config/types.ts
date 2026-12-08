@@ -6,7 +6,8 @@ export type HdmiInput = 'HDMI_1' | 'HDMI_2' | 'HDMI_3' | 'HDMI_4';
 
 export type TileAction =
   | { type: 'launchApp'; appId: string; params?: Record<string, unknown> }
-  | { type: 'switchInput'; input: HdmiInput };
+  | { type: 'switchInput'; input: HdmiInput }
+  | { type: 'openUrl'; url: string };
 
 export interface Tile {
   id: string;

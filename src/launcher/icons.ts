@@ -1,4 +1,4 @@
-import { inputAppId } from '../actions';
+import { BROWSER_APP_ID, inputAppId } from '../actions';
 import type { ConfigSource } from '../config/loadConfig';
 import type { Tile } from '../config/types';
 import type { AppInfo } from '../platform/apps';
@@ -15,9 +15,16 @@ export function resolveIcon(icon: string | undefined, source: ConfigSource): str
   return icon;
 }
 
-/** The installed app a tile opens: its appId, or the built-in app behind an HDMI input. */
+/** The installed app a tile opens: its appId, the built-in app behind an HDMI input, or the browser for a web page. */
 export function tileAppId(tile: Tile): string {
-  return tile.action.type === 'launchApp' ? tile.action.appId : inputAppId(tile.action.input);
+  switch (tile.action.type) {
+    case 'launchApp':
+      return tile.action.appId;
+    case 'switchInput':
+      return inputAppId(tile.action.input);
+    case 'openUrl':
+      return BROWSER_APP_ID;
+  }
 }
 
 /**

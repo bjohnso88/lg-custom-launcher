@@ -123,6 +123,9 @@
             },
             {
               "$ref": "#/definitions/switchInputAction"
+            },
+            {
+              "$ref": "#/definitions/openUrlAction"
             }
           ]
         }
@@ -354,6 +357,24 @@
           "type": "integer",
           "minimum": 1,
           "default": 2
+        }
+      }
+    },
+    "openUrlAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "const": "openUrl"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "Web page to open full screen in the TV's browser, e.g. a dashboard."
         }
       }
     }
