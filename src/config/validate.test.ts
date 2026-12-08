@@ -33,6 +33,19 @@ describe('validateConfig', () => {
     expect(!r.ok && r.errors.join('\n')).toMatch(/\/version/);
   });
 
+  it('only knows the dark theme', () => {
+    expect(validateConfig({ version: 1, tiles: [], theme: { preset: 'dark' } }).ok).toBe(true);
+    const r = validateConfig({ version: 1, tiles: [], theme: { preset: 'light' } });
+    expect(!r.ok && r.errors.join('\n')).toContain('/theme/preset');
+  });
+
+  it('checks sports widgets', () => {
+    const ok = validateConfig({ version: 1, tiles: [], widgets: [{ type: 'sports', leagues: ['nfl'] }] });
+    expect(ok.ok && ok.config.widgets?.[0]).toMatchObject({ display: 'box', refreshMin: 2 });
+    const bad = validateConfig({ version: 1, tiles: [], widgets: [{ type: 'sports', leagues: ['xfl'] }] });
+    expect(!bad.ok && bad.errors.join('\n')).toContain('/widgets/0/leagues/0');
+  });
+
   it('rejects duplicate tile ids', () => {
     const tile = { id: 'a', label: 'A', action: { type: 'launchApp', appId: 'netflix' } };
     const r = validateConfig({ version: 1, tiles: [tile, tile] });

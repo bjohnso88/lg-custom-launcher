@@ -25,7 +25,8 @@
       "template": "{title}",
       "maxItems": 5,
       "refreshMin": 10
-    }
+    },
+    { "type": "sports", "title": "Scores", "leagues": ["nfl", "nba"], "display": "ticker", "refreshMin": 2 }
   ],
   "startup": { "focusTileId": "youtube" }
 }

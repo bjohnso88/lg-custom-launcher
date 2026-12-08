@@ -1,9 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ConfigSource } from '../config/loadConfig';
-import type { LauncherConfig, Tile } from '../config/types';
+import type { LauncherConfig, Tile, Widget } from '../config/types';
 import { useFocusable } from '../nav/useFocusable';
+import { listApps, readImageAsDataUrl, type AppInfo } from '../platform/apps';
+import { isWebOS } from '../platform/luna';
+import { SportsTicker } from '../widgets/Sports';
 import { WidgetView } from '../widgets/Widgets';
-import { resolveIcon } from './icons';
+import { iconCandidates, tileAppId } from './icons';
+
+const NO_APPS = new Map<string, AppInfo>();
+
+/** Installed apps (for logos and colors); empty until the TV answers, or if it can't. */
+function useInstalledApps(): Map<string, AppInfo> {
+  const [apps, setApps] = useState(NO_APPS);
+  useEffect(() => {
+    let live = true;
+    listApps().then(
+      (a) => live && setApps(a),
+      (e: Error) => console.warn('listApps failed:', e.message),
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  return apps;
+}
+
+const isTicker = (w: Widget) => w.type === 'sports' && w.display === 'ticker';
 
 interface Props {
   config: LauncherConfig;
@@ -14,12 +37,15 @@ interface Props {
 /** The home screen: widget area (top, left or none) plus the tile grid. */
 export function Launcher({ config, source, onSelectTile }: Props) {
   const columns = config.layout?.columns ?? 6;
-  const area = config.widgets?.length ? (config.layout?.widgetArea ?? 'top') : 'none';
+  const apps = useInstalledApps();
+  const boxed = (config.widgets ?? []).filter((w) => !isTicker(w));
+  const tickers = (config.widgets ?? []).filter(isTicker);
+  const area = boxed.length ? (config.layout?.widgetArea ?? 'top') : 'none';
   return (
-    <div className={`launcher area-${area}`}>
+    <div className={`launcher area-${area}${tickers.length ? ' has-ticker' : ''}`}>
       {area !== 'none' && (
         <div className="widgets">
-          {config.widgets!.map((w, i) => (
+          {boxed.map((w, i) => (
             <WidgetView key={`${w.type}-${i}`} widget={w} />
           ))}
         </div>
@@ -27,28 +53,67 @@ export function Launcher({ config, source, onSelectTile }: Props) {
       <div className="tiles-wrap">
         <div className="tiles" style={{ gridTemplateColumns: `repeat(${columns}, var(--tile-w))` }}>
           {config.tiles.map((t) => (
-            <TileView key={t.id} tile={t} source={source} onSelect={() => onSelectTile(t)} />
+            <TileView key={t.id} tile={t} source={source} apps={apps} onSelect={() => onSelectTile(t)} />
           ))}
         </div>
         {config.tiles.length === 0 && <div className="empty dim">No tiles yet. Add some to config.json.</div>}
       </div>
+      {tickers.map((w, i) => (
+        <SportsTicker key={`ticker-${i}`} widget={w as Extract<Widget, { type: 'sports' }>} />
+      ))}
     </div>
   );
 }
 
-function TileView({ tile, source, onSelect }: { tile: Tile; source: ConfigSource; onSelect: () => void }) {
+interface TileProps {
+  tile: Tile;
+  source: ConfigSource;
+  apps: Map<string, AppInfo>;
+  onSelect: () => void;
+}
+
+function TileView({ tile, source, apps, onSelect }: TileProps) {
   const { ref, focused } = useFocusable<HTMLDivElement>(`tile-${tile.id}`, onSelect);
-  const [iconFailed, setIconFailed] = useState(false);
-  const icon = iconFailed ? undefined : resolveIcon(tile.icon, source);
+  const candidates = iconCandidates(tile, source, apps);
+  const key = candidates.join('|');
+  // Which candidate is showing, and a data: URL standing in for it if the file needed root to read.
+  const [state, setState] = useState({
+    key,
+    index: 0,
+    data: undefined as string | undefined,
+    triedRoot: false,
+  });
+  const cur = state.key === key ? state : { key, index: 0, data: undefined, triedRoot: false };
+  const url = cur.data ?? candidates[cur.index];
+
+  const onError = () => {
+    const failed = candidates[cur.index];
+    if (isWebOS && !cur.triedRoot && failed?.startsWith('file://')) {
+      setState({ ...cur, triedRoot: true });
+      readImageAsDataUrl(failed).then(
+        (data) => setState((s) => (s.key === key && s.index === cur.index ? { ...s, data } : s)),
+        () =>
+          setState((s) =>
+            s.key === key && s.index === cur.index
+              ? { ...s, index: s.index + 1, triedRoot: false, data: undefined }
+              : s,
+          ),
+      );
+      return;
+    }
+    setState({ key, index: cur.index + 1, data: undefined, triedRoot: false });
+  };
+
+  const color = tile.color ?? apps.get(tileAppId(tile))?.bgColor;
   return (
     <div
       ref={ref}
-      className={`tile${focused ? ' focused' : ''}`}
-      style={tile.color ? { background: tile.color } : undefined}
+      className={`tile${focused ? ' focused' : ''}${url ? ' has-icon' : ''}`}
+      style={color ? { background: color } : undefined}
       data-tile={tile.id}
     >
-      {icon ? (
-        <img className="tile-icon" src={icon} alt="" onError={() => setIconFailed(true)} />
+      {url ? (
+        <img className="tile-icon" src={url} alt="" onError={onError} />
       ) : (
         <div className="tile-mono">{tile.label.slice(0, 1).toUpperCase()}</div>
       )}

@@ -10,5 +10,5 @@
     { "id": "hdmi2", "label": "HDMI 2", "action": { "type": "switchInput", "input": "HDMI_2" } },
     { "id": "homebrew", "label": "Homebrew", "action": { "type": "launchApp", "appId": "org.webosbrew.hbchannel" } }
   ],
-  "widgets": [{ "type": "clock" }]
+  "widgets": [{ "type": "clock" }, { "type": "sports", "leagues": ["nfl", "nba", "nhl", "mlb"], "display": "ticker" }]
 }

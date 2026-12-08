@@ -1,8 +1,8 @@
 # lg-custom-launcher
 
-A clean, config-driven home screen for **rooted LG webOS TVs**. Install one `.ipk`, drop in a `config.json`, and get your own launcher: tiles that open apps or switch HDMI inputs, plus a widget strip (clock, weather, your own JSON feeds). It can start automatically when the TV boots.
+A clean, config-driven home screen for **rooted LG webOS TVs**. Install one `.ipk`, drop in a `config.json`, and get your own launcher: tiles that open apps or switch HDMI inputs, with the real app logos from your TV, plus a widget strip (clock, weather, live sports scores, your own JSON feeds). It can start automatically when the TV boots.
 
-> **Status: early development (v0.0.x).** The launcher UI works in a desktop preview: tiles, widgets, themes and remote navigation. Tile actions (opening apps, switching HDMI inputs) still need to be confirmed on a real TV. See the [roadmap](#roadmap).
+> **Status: early development (v0.0.x).** The launcher UI works in a desktop preview: tiles with app logos, widgets, a sports ticker and remote navigation. Tile actions (opening apps, switching HDMI inputs) still need to be confirmed on a real TV. See the [roadmap](#roadmap).
 
 ![Launcher with widgets on top (desktop preview)](docs/screenshots/launcher-top.png)
 
@@ -84,7 +84,7 @@ With the `$schema` line, editors like VS Code autocomplete and check the file as
 Everything visual is a CSS variable (`--bg`, `--surface`, `--accent`, `--radius`, `--tile-w`, `--tile-h`, `--widget-w`, …; full list in [`src/theme/default.css`](src/theme/default.css)). Override any of them from the config:
 
 ```json
-"theme": { "preset": "dark", "vars": { "--accent": "#9ece6a" }, "background": "#000" }
+"theme": { "vars": { "--accent": "#9ece6a" }, "background": "#000" }
 ```
 
 Widgets can sit on top, in a column on the left (`"layout": { "widgetArea": "left" }`), or be hidden:
@@ -103,9 +103,10 @@ See [docs/autostart.md](docs/autostart.md). Short version: `sh scripts/install-a
 - [x] Auto-updater: TVs install new releases on their own
 - [x] Config schema + validation with on-screen errors
 - [x] D-pad / magic-remote focus engine
-- [x] Launcher UI: tile grid + widget area (top, left or none), light/dark themes
+- [x] Launcher UI: tile grid + widget area (top, left or none), always dark
+- [x] App logos from the TV's installed apps (TV check pending)
 - [x] Tile actions: launch app, switch HDMI input (desktop-tested; TV check pending)
-- [x] Widgets: clock, weather (Open-Meteo), custom JSON feed
+- [x] Widgets: clock, weather (Open-Meteo), custom JSON feed, sports scores box or ticker (ESPN)
 - [ ] Autostart verified on a cold boot
 - [ ] In-app app-ID browser
 - [ ] Research: Home button takeover
