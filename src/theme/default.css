@@ -216,6 +216,28 @@ h2 { font-size: 36px; font-weight: 400; margin: 0 0 16px; }
 /* Tiles showing an app logo: the label sits on the app's own color, keep it readable. */
 .tile.has-icon .tile-label { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 
+/* HDMI tile with nothing plugged in: grayed out with an ✕, still selectable. */
+.tile.disconnected .tile-icon,
+.tile.disconnected .tile-mono,
+.tile.disconnected .tile-label { opacity: 0.35; filter: grayscale(1); }
+.tile.disconnected.focused .tile-icon,
+.tile.disconnected.focused .tile-mono,
+.tile.disconnected.focused .tile-label { opacity: 0.6; }
+.tile-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--danger);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 36px;
+  text-align: center;
+}
+
 /* Sports */
 .live-dot {
   display: inline-block;

@@ -40,7 +40,7 @@ The source of truth is [`src/config/schema.json`](../src/config/schema.json). Ad
 | `type` | Fields | What it does |
 | --- | --- | --- |
 | `launchApp` | `appId`, optional `params` | Opens the app. |
-| `switchInput` | `input`: `HDMI_1`…`HDMI_4` | Switches to that HDMI input (opens the TV's own `com.webos.app.hdmiN` input app). |
+| `switchInput` | `input`: `HDMI_1`…`HDMI_4` | Switches to that HDMI input (opens the TV's own `com.webos.app.hdmiN` input app). When the TV reports nothing plugged into that port, the tile turns gray with an ✕ (checked every 15 seconds). It still works, so a console in standby can wake up. |
 | `openUrl` | `url` (`http://` or `https://`) | Opens a web page full screen in the TV's browser, such as a dashboard. Back on the remote returns to the launcher. |
 
 Some common app IDs: YouTube `youtube.leanback.v4`, Netflix `netflix`, Prime Video `amazon`, Plex `cdp-30`, Homebrew Channel `org.webosbrew.hbchannel`. IDs can differ by region and firmware. List the ones on your TV with:

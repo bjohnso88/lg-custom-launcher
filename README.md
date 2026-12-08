@@ -106,6 +106,7 @@ See [docs/autostart.md](docs/autostart.md). Short version: `sh scripts/install-a
 - [x] Launcher UI: tile grid + widget area (top, left or none), always dark
 - [x] App logos from the TV's installed apps (TV check pending)
 - [x] Tile actions: launch app, switch HDMI input, open a web page (desktop-tested; TV check pending)
+- [x] HDMI tiles gray out with an ✕ when nothing is connected (TV check pending)
 - [x] Widgets: clock, weather (Open-Meteo), custom JSON feed, sports scores box or scoreboard bar (ESPN)
 - [ ] Autostart verified on a cold boot
 - [ ] In-app app-ID browser

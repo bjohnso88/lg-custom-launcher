@@ -11,6 +11,10 @@ export async function mockCall(uri: string, params: Record<string, unknown>): Pr
     // Desktop previews can set window.__mockApps to show app logos.
     return { returnValue: true, apps: (window as { __mockApps?: unknown[] }).__mockApps ?? [] };
   }
+  if (uri.endsWith('/getAllInputStatus')) {
+    // Desktop previews can set window.__mockInputs, e.g. [{ id: 'HDMI_1', connected: false }].
+    return { returnValue: true, devices: (window as { __mockInputs?: unknown[] }).__mockInputs ?? [] };
+  }
   if (uri.endsWith('hbchannel.service/exec')) {
     // No user config on desktop: behave like the file is missing.
     return { returnValue: false, errorText: 'mock: no Homebrew Channel on desktop' };
