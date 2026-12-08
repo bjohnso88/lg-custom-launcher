@@ -1,5 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
+
+// Shown in the launcher's info panel. Releases set APP_VERSION (see release.yml).
+const version = process.env.APP_VERSION || JSON.parse(readFileSync('package.json', 'utf8')).version;
 
 /**
  * webOS loads apps from file://, where Chromium refuses ES module scripts
@@ -21,6 +25,7 @@ function classicScript(): Plugin {
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), classicScript()],
   build: {
     // webOS 5.x (2020 models, e.g. CX) ships a Chromium 68-based web engine.

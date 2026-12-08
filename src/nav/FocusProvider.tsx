@@ -71,6 +71,16 @@ export function FocusProvider({ children, initialId }: { children: ReactNode; in
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Children register before this runs. If the requested start element doesn't
+  // exist (say, a startup tile id that isn't in the config), focus the first one.
+  useEffect(() => {
+    const cur = focusedRef.current;
+    if (!cur || !entries.current.has(cur)) {
+      const first = entries.current.keys().next();
+      if (!first.done) setFocusedId(first.value);
+    }
+  }, []);
+
   useEffect(() => {
     if (focusedId) entries.current.get(focusedId)?.el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [focusedId]);
