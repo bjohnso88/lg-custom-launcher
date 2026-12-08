@@ -41,7 +41,7 @@ describe('validateConfig', () => {
 
   it('accepts web page tiles with http(s) URLs only', () => {
     const tile = (url: string) => ({ version: 1, tiles: [{ id: 'f', label: 'F', action: { type: 'openUrl', url } }] });
-    expect(validateConfig(tile('https://fantasydashboard.bixjohnson.com')).ok).toBe(true);
+    expect(validateConfig(tile('https://example.com/dashboard')).ok).toBe(true);
     const r = validateConfig(tile('javascript:alert(1)'));
     expect(!r.ok && r.errors.join('\n')).toContain('/tiles/0/action/url');
   });

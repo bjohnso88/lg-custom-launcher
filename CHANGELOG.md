@@ -8,7 +8,7 @@
 - Always dark: the light theme is gone. `"preset": "dark"` is still accepted; `"light"` is now a config error.
 - Launcher UI: tile grid from `config.json` (columns, colors, icons with a letter fallback, startup focus) and a widget area on top, on the left, or hidden.
 - Tile actions: open an app, switch HDMI input via the TV's input apps, or open a web page in the TV's browser (`openUrl`).
-- The built-in config has a Fantasy tile for fantasydashboard.bixjohnson.com.
+- The built-in config has an Xbox tile (HDMI 1).
 - Widgets: clock, weather (Open-Meteo, no API key), and custom JSON feeds; they keep the last good data if a refresh fails.
 - Red button reloads the config, blue button shows an info panel; config mistakes get a readable error screen with a reload button.
 - Fixed: layout no longer relies on flexbox `gap`, which webOS 5's Chromium 68 doesn't support.
