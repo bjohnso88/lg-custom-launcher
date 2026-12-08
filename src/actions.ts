@@ -3,6 +3,9 @@ import { lunaCall } from './platform/luna';
 
 const LAUNCH = 'luna://com.webos.applicationManager/launch';
 
+/** The TV's built-in web browser. */
+export const BROWSER_APP_ID = 'com.webos.app.browser';
+
 /** The built-in webOS app that shows an HDMI input, e.g. HDMI_2 -> com.webos.app.hdmi2. */
 export function inputAppId(input: string): string {
   return `com.webos.app.${input.toLowerCase().replace('_', '')}`;
@@ -15,6 +18,9 @@ export function actionCall(action: TileAction): { uri: string; params: Record<st
       return { uri: LAUNCH, params: action.params ? { id: action.appId, params: action.params } : { id: action.appId } };
     case 'switchInput':
       return { uri: LAUNCH, params: { id: inputAppId(action.input) } };
+    case 'openUrl':
+      // The browser opens straight to the page; Back on the remote returns to the launcher.
+      return { uri: LAUNCH, params: { id: BROWSER_APP_ID, params: { target: action.url } } };
   }
 }
 

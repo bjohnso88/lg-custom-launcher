@@ -13,6 +13,13 @@ describe('tile actions', () => {
     });
   });
 
+  it("opens a web page in the TV's browser", () => {
+    expect(actionCall({ type: 'openUrl', url: 'https://example.com/dash' })).toEqual({
+      uri: 'luna://com.webos.applicationManager/launch',
+      params: { id: 'com.webos.app.browser', params: { target: 'https://example.com/dash' } },
+    });
+  });
+
   it('switches HDMI input by opening the built-in input app', () => {
     expect(inputAppId('HDMI_1')).toBe('com.webos.app.hdmi1');
     expect(actionCall({ type: 'switchInput', input: 'HDMI_4' })).toEqual({

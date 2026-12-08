@@ -6,6 +6,7 @@
   "tiles": [
     { "id": "youtube", "label": "YouTube", "action": { "type": "launchApp", "appId": "youtube.leanback.v4" } },
     { "id": "netflix", "label": "Netflix", "action": { "type": "launchApp", "appId": "netflix" } },
+    { "id": "fantasy", "label": "Fantasy", "action": { "type": "openUrl", "url": "https://fantasydashboard.bixjohnson.com" } },
     { "id": "hdmi1", "label": "HDMI 1", "action": { "type": "switchInput", "input": "HDMI_1" } },
     { "id": "hdmi2", "label": "HDMI 2", "action": { "type": "switchInput", "input": "HDMI_2" } },
     { "id": "homebrew", "label": "Homebrew", "action": { "type": "launchApp", "appId": "org.webosbrew.hbchannel" } }
