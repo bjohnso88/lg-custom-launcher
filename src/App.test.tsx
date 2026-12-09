@@ -57,6 +57,11 @@ async function render() {
 const key = (keyCode: number) => act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { keyCode } as KeyboardEventInit)); });
 
 beforeEach(() => {
+  try {
+    localStorage.clear();
+  } catch {
+    // localStorage is not available in every environment
+  }
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);

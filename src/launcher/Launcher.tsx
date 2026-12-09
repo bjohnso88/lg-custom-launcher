@@ -62,7 +62,6 @@ function useRecentTileIds(max: number): string[] {
   const [ids, setIds] = useState<string[]>(() => loadRecent().slice(0, max).map((e) => e.id));
   useEffect(() => {
     const refresh = () => setIds(loadRecent().slice(0, max).map((e) => e.id));
-    refresh();
     const onVis = () => {
       if (!document.hidden) refresh();
     };
