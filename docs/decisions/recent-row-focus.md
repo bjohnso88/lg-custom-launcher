@@ -8,7 +8,7 @@ sources:
   - code: src/nav/FocusProvider.tsx
   - code: src/App.tsx
   - code: src/App.test.tsx
-verified_at: de441ac
+verified_at: b214a8a
 ---
 
 # Why startup focus is resolved, not constructed
@@ -34,7 +34,7 @@ behaviour at all. The bug stayed; only the evidence went away.
 
 ## The decision
 
-`startupFocusId` (`src/launcher/sections.ts:48`) resolves the id against the same section rules the
+`startupFocusId` (`src/launcher/sections.ts:91`) resolves the id against the same section rules the
 Launcher renders by, and `src/launcher/sections.ts` owns the prefixes so the two cannot drift. The
 rule it encodes:
 

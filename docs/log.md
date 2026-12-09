@@ -16,7 +16,7 @@ than a survey of the whole codebase.
 
 Written from the code, covering only the home screen work of this session:
 
-- `subsystems/home-screen.md` <- `src/launcher/{Launcher.tsx,sections.ts,recent.ts}`,
+- `subsystems/home-screen.md` <- `src/launcher/Launcher.tsx`, `src/launcher/sections.ts`, `src/launcher/recent.ts`,
   `src/nav/FocusProvider.tsx`, `src/theme/default.css`
 - `subsystems/tile-actions.md` <- `src/actions.ts`, `src/launcher/icons.ts`
 - `decisions/recent-row-focus.md` <- the startup-focus bug fixed in `de441ac`

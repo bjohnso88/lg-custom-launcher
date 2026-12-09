@@ -11,7 +11,7 @@ sources:
   - code: src/theme/default.css
   - code: src/launcher/availability.ts
   - code: src/platform/keys.ts
-verified_at: de441ac
+verified_at: b214a8a
 ---
 
 # Home screen layout and focus
