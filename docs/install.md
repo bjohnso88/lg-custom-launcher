@@ -95,3 +95,11 @@ server fakes: icons that come off the TV's filesystem, input status, or the app 
 > ⚠️ The TV drops off the network in standby — SSH stops answering and its ARP entry
 > eventually goes `(incomplete)`. A connection timeout here usually means the TV is
 > asleep, not that the script or the network is broken. Wake it before blaming anything.
+> It also takes a **new DHCP lease** when it comes back unless the address is reserved
+> on the router, so check the IP before concluding anything is wrong.
+
+> ⚠️ **`luna-send` needs a TTY.** Over a plain `ssh host "luna-send ..."` it prints
+> nothing, does nothing, and still exits `0` — so a script built that way reports
+> success while silently performing no action. Always use `ssh -tt`. This cost a
+> debugging round on both the capture call and an app launch that quietly never
+> happened.
