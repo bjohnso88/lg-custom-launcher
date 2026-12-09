@@ -12,9 +12,12 @@ const inputs = [
   { id: 'HDMI_2', connected: false },
   { id: 'HDMI_3', connected: true },
 ];
+// The apps config.full.json's tiles point at, so only the deliberately-missing
+// one reads as uninstalled. Netflix is absent on purpose: see the greyed-out test.
 const installed = [
   { id: 'cdp-30', title: 'Plex', largeIcon: 'plex-large.png', folderPath: '/media/cryptofs/apps/usr/palm/applications/cdp-30', bgColor: '#282a2d' },
   { id: 'com.webos.app.hdmi3', title: 'HDMI 3', icon: '/usr/palm/applications/com.webos.app.hdmi3/icon.png' },
+  { id: 'youtube.leanback.v4', title: 'YouTube' },
 ];
 vi.mock('./platform/luna', () => ({
   isWebOS: false,
@@ -141,12 +144,60 @@ describe('launcher screen', () => {
     result = { ok: true, config: full as never, source: 'user', where: 'test' };
     await render();
     const ps5 = host.querySelector('[data-tile="ps5"]') as HTMLElement;
-    expect(ps5.className).toContain('disconnected');
-    expect(ps5.querySelector('.tile-x')).not.toBeNull();
-    expect(host.querySelector('[data-tile="pc"]')!.className).not.toContain('disconnected');
-    expect(host.querySelector('[data-tile="youtube"]')!.className).not.toContain('disconnected');
+    expect(ps5.className).toContain('unavailable');
+    expect(ps5.querySelector('.tile-x')?.getAttribute('title')).toBe('Nothing connected');
+    expect(host.querySelector('[data-tile="pc"]')!.className).not.toContain('unavailable');
+    expect(host.querySelector('[data-tile="youtube"]')!.className).not.toContain('unavailable');
     await act(async () => ps5.click());
     expect(lunaCall).toHaveBeenLastCalledWith('luna://com.webos.applicationManager/launch', { id: 'com.webos.app.hdmi2' });
+  });
+
+  it('grays out a tile whose app is not installed, and still tries it', async () => {
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    // Netflix is deliberately absent from `installed`.
+    const netflix = host.querySelector('[data-tile="netflix"]') as HTMLElement;
+    expect(netflix.className).toContain('unavailable');
+    expect(netflix.querySelector('.tile-x')?.getAttribute('title')).toBe('Not installed');
+    await act(async () => netflix.click());
+    expect(lunaCall).toHaveBeenLastCalledWith('luna://com.webos.applicationManager/launch', { id: 'netflix' });
+  });
+
+  it('leaves every tile normal while the TV has not answered listApps', async () => {
+    lunaCall.mockImplementation(async (uri) =>
+      String(uri).endsWith('/listApps')
+        ? Promise.reject(new Error('not allowed'))
+        : { returnValue: true, devices: inputs },
+    );
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    // Greying out the whole home screen because the app list is unknown would
+    // be far worse than showing tiles that might not work.
+    expect(host.querySelector('[data-tile="netflix"]')!.className).not.toContain('unavailable');
+    expect(host.querySelector('[data-tile="plex"]')!.className).not.toContain('unavailable');
+  });
+
+  it('fires a tile by its number key and shows the digit on it', async () => {
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    // config.full.json has no favorites, so the grid order is the key order.
+    expect(host.querySelector('[data-tile="youtube"] .tile-key')?.textContent).toBe('1');
+    expect(host.querySelector('[data-tile="netflix"] .tile-key')?.textContent).toBe('2');
+    await key(51); // "3" -> Plex
+    expect(lunaCall).toHaveBeenLastCalledWith('luna://com.webos.applicationManager/launch', { id: 'cdp-30' });
+  });
+
+  it('skips the Recent row when assigning number keys', async () => {
+    localStorage.setItem('lg-custom-launcher:recent', JSON.stringify([{ id: 'ps5', at: Date.now() }]));
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    // Recent renders above the grid but reorders itself as the TV is used, so
+    // "1" must still mean the first grid tile, not whatever Recent floated up.
+    expect(host.querySelectorAll('[data-tile="ps5"] .tile-key')).toHaveLength(1);
+    await key(49); // "1"
+    expect(lunaCall).toHaveBeenLastCalledWith('luna://com.webos.applicationManager/launch', {
+      id: 'youtube.leanback.v4',
+    });
   });
 
   it('shows a scoreboard bar along the bottom, live games first', async () => {

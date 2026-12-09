@@ -2,12 +2,13 @@
 title: Install and developer setup
 type: operation
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-09
 sources:
   - code: scripts/deploy.sh
   - code: scripts/install-autostart.sh
   - code: package.json
-verified_at: 674aff4
+  - code: scripts/screenshot.sh
+verified_at: 128adbc
 ---
 
 # Install & developer setup
@@ -67,3 +68,30 @@ npm run dev
 ```
 
 Open the printed URL in Chrome and set the window to 1920×1080. Luna calls go to a mock (`src/platform/luna.mock.ts`) and are logged to the console. Arrow keys and Enter act as the remote's D-pad and OK.
+
+Number keys 1-9 and 0 work in the browser too, firing the first ten tiles.
+
+What the browser **cannot** show you is anything that depends on the TV answering a luna
+call. With no app list, every tile looks available — the greying out described in
+[[home-screen]] only ever appears on real hardware. Check that part with a screenshot.
+
+## 5. Screenshotting the TV
+
+```sh
+npm run screenshot                  # -> out/screenshot-<timestamp>.png
+npm run screenshot shots/home.png
+TV_HOST=192.168.4.30 npm run screenshot
+```
+
+`scripts/screenshot.sh` asks webOS's own capture service for a PNG of the current screen
+over SSH and copies it back, so it captures whatever the TV is showing — the launcher,
+an app, or the input you just switched to. It needs root SSH (step 3) and an awake TV;
+`out/` is gitignored, so captures do not end up in commits.
+
+This is the only way to check a change against real hardware without standing in front
+of the TV, which makes it worth reaching for whenever a change touches something the dev
+server fakes: icons that come off the TV's filesystem, input status, or the app list.
+
+> ⚠️ The TV drops off the network in standby — SSH stops answering and its ARP entry
+> eventually goes `(incomplete)`. A connection timeout here usually means the TV is
+> asleep, not that the script or the network is broken. Wake it before blaming anything.

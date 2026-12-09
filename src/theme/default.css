@@ -232,12 +232,40 @@ h2 { font-size: 36px; font-weight: 400; margin: 0 0 16px; }
 .tile.has-icon .tile-label { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 
 /* HDMI tile with nothing plugged in: grayed out with an ✕, still selectable. */
-.tile.disconnected .tile-icon,
-.tile.disconnected .tile-mono,
-.tile.disconnected .tile-label { opacity: 0.35; filter: grayscale(1); }
-.tile.disconnected.focused .tile-icon,
-.tile.disconnected.focused .tile-mono,
-.tile.disconnected.focused .tile-label { opacity: 0.6; }
+.tile.unavailable .tile-icon,
+.tile.unavailable .tile-mono,
+.tile.unavailable .tile-label { opacity: 0.35; filter: grayscale(1); }
+.tile.unavailable.focused .tile-icon,
+.tile.unavailable.focused .tile-mono,
+.tile.unavailable.focused .tile-label { opacity: 0.6; }
+/* The number key that fires this tile. */
+.tile-key {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 26px;
+  text-align: center;
+  opacity: 0.75;
+}
+.tile.focused .tile-key { opacity: 1; background: var(--accent); color: #0b0d12; }
+
+/* Why it is greyed out, shown only on the focused tile so the grid stays quiet. */
+.tile-why {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -26px;
+  text-align: center;
+  font-size: 19px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
 .tile-x {
   position: absolute;
   top: 10px;

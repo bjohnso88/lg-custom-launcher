@@ -14,6 +14,49 @@ export interface TileGroup {
   tiles: Tile[];
 }
 
+export interface Section {
+  key: string;
+  title?: string;
+  /** Prefix on each tile's focus id, so a tile can appear in more than one section. */
+  prefix: string;
+  tiles: Tile[];
+}
+
+/** How many tiles can carry a number-key shortcut: keys 1-9 then 0. */
+export const MAX_SHORTCUTS = 10;
+
+/** The digit shown on the Nth shortcut tile: 1-9, then 0 for the tenth. */
+export function shortcutLabel(index: number): string {
+  return index === MAX_SHORTCUTS - 1 ? '0' : String(index + 1);
+}
+
+/**
+ * Which focus id each number key jumps to, as `focusId -> index`.
+ *
+ * Favorites first, then the group rows, in render order. The Recent row is
+ * skipped on purpose: it reorders itself as the TV is used, so including it
+ * would silently change what every digit does from one day to the next.
+ */
+export function shortcutIndexByFocusId(sections: Section[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of sections) {
+    if (s.prefix === RECENT_PREFIX) continue;
+    for (const t of s.tiles) {
+      if (out.size >= MAX_SHORTCUTS) return out;
+      out.set(`${s.prefix}-${t.id}`, out.size);
+    }
+  }
+  return out;
+}
+
+/** The tiles the number keys fire, in key order. */
+export function shortcutTiles(sections: Section[]): Tile[] {
+  return sections
+    .filter((s) => s.prefix !== RECENT_PREFIX)
+    .reduce<Tile[]>((acc, s) => acc.concat(s.tiles), [])
+    .slice(0, MAX_SHORTCUTS);
+}
+
 /** Groups tiles by their `group` field, preserving each group's first-appearance order. */
 export function groupTiles(tiles: Tile[]): TileGroup[] {
   const order: string[] = [];

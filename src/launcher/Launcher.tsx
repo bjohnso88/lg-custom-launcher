@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConfigSource } from '../config/loadConfig';
 import type { LauncherConfig, Tile, Widget } from '../config/types';
 import { pickBrowserAppId } from '../actions';
 import { useFocusable } from '../nav/useFocusable';
+import { keyToShortcutIndex } from '../platform/keys';
 import { listApps, readImageAsDataUrl, type AppInfo } from '../platform/apps';
 import { getInputStatus } from '../platform/inputs';
 import { isWebOS } from '../platform/luna';
@@ -10,7 +11,18 @@ import { SportsBar } from '../widgets/SportsWidgets';
 import { WidgetView } from '../widgets/Widgets';
 import { iconCandidates, tileAppId } from './icons';
 import { loadRecent } from './recent';
-import { FAV_PREFIX, GRID_PREFIX, RECENT_PREFIX, favoriteIds, groupTiles } from './sections';
+import { unavailableReason } from './availability';
+import {
+  FAV_PREFIX,
+  GRID_PREFIX,
+  RECENT_PREFIX,
+  favoriteIds,
+  groupTiles,
+  shortcutIndexByFocusId,
+  shortcutLabel,
+  shortcutTiles,
+  type Section,
+} from './sections';
 
 const NO_APPS = new Map<string, AppInfo>();
 
@@ -86,12 +98,35 @@ interface Props {
   onSelectTile: (tile: Tile, browserAppId: string) => void;
 }
 
-interface Section {
-  key: string;
-  title?: string;
-  /** Prefix used on each tile's focus id so a tile can appear in more than one section. */
-  prefix: string;
-  tiles: Tile[];
+/**
+ * Fires a tile when its number key is pressed. The listener is registered once
+ * and reads the current mapping through refs, since the section list is rebuilt
+ * on every render.
+ */
+function useNumberKeyShortcuts(
+  tiles: Tile[],
+  apps: Map<string, AppInfo>,
+  onSelectTile: (tile: Tile, browserAppId: string) => void,
+) {
+  const tilesRef = useRef(tiles);
+  tilesRef.current = tiles;
+  const appsRef = useRef(apps);
+  appsRef.current = apps;
+  const selectRef = useRef(onSelectTile);
+  selectRef.current = onSelectTile;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const i = keyToShortcutIndex(e.keyCode);
+      if (i === null) return;
+      const tile = tilesRef.current[i];
+      if (!tile) return;
+      e.preventDefault();
+      selectRef.current(tile, pickBrowserAppId(appsRef.current));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 }
 
 /** The home screen: widget area (top, left or none) plus the tile sections. */
@@ -140,6 +175,9 @@ export function Launcher({ config, source, onSelectTile }: Props) {
     }),
   );
 
+  const shortcutIndex = shortcutIndexByFocusId(sections);
+  useNumberKeyShortcuts(shortcutTiles(sections), apps, onSelectTile);
+
   return (
     <div className={`launcher area-${area}${bars.length ? ' has-bar' : ''}`}>
       {area !== 'none' && (
@@ -158,6 +196,7 @@ export function Launcher({ config, source, onSelectTile }: Props) {
             source={source}
             apps={apps}
             inputs={inputs}
+            shortcutIndex={shortcutIndex}
             onSelectTile={onSelectTile}
           />
         ))}
@@ -176,25 +215,31 @@ interface SectionProps {
   source: ConfigSource;
   apps: Map<string, AppInfo>;
   inputs: Map<string, boolean>;
+  /** focus id -> number-key slot, for the digit badge. */
+  shortcutIndex: Map<string, number>;
   onSelectTile: (tile: Tile, browserAppId: string) => void;
 }
 
-function TileSection({ section, columns, source, apps, inputs, onSelectTile }: SectionProps) {
+function TileSection({ section, columns, source, apps, inputs, shortcutIndex, onSelectTile }: SectionProps) {
   return (
     <div className="tile-section">
       {section.title && <div className="tile-section-title">{section.title}</div>}
       <div className="tiles" style={{ gridTemplateColumns: `repeat(${columns}, var(--tile-w))` }}>
-        {section.tiles.map((t) => (
-          <TileView
-            key={`${section.prefix}-${t.id}`}
-            focusId={`${section.prefix}-${t.id}`}
-            tile={t}
-            source={source}
-            apps={apps}
-            disconnected={t.action.type === 'switchInput' && inputs.get(t.action.input) === false}
-            onSelect={() => onSelectTile(t, pickBrowserAppId(apps))}
-          />
-        ))}
+        {section.tiles.map((t) => {
+          const focusId = `${section.prefix}-${t.id}`;
+          return (
+            <TileView
+              key={focusId}
+              focusId={focusId}
+              tile={t}
+              source={source}
+              apps={apps}
+              unavailable={unavailableReason(t, apps, inputs)}
+              shortcut={shortcutIndex.get(focusId)}
+              onSelect={() => onSelectTile(t, pickBrowserAppId(apps))}
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -205,12 +250,14 @@ interface TileProps {
   focusId: string;
   source: ConfigSource;
   apps: Map<string, AppInfo>;
-  /** An HDMI tile whose input the TV reports as having nothing connected. */
-  disconnected: boolean;
+  /** Why this tile can't do its job right now, if it can't. See unavailableReason. */
+  unavailable?: string;
+  /** Number-key slot, when this tile has one. */
+  shortcut?: number;
   onSelect: () => void;
 }
 
-function TileView({ tile, focusId, source, apps, disconnected, onSelect }: TileProps) {
+function TileView({ tile, focusId, source, apps, unavailable, shortcut, onSelect }: TileProps) {
   const { ref, focused } = useFocusable<HTMLDivElement>(focusId, onSelect);
   const candidates = iconCandidates(tile, source, apps);
   const key = candidates.join('|');
@@ -246,8 +293,8 @@ function TileView({ tile, focusId, source, apps, disconnected, onSelect }: TileP
   return (
     <div
       ref={ref}
-      className={`tile${focused ? ' focused' : ''}${url ? ' has-icon' : ''}${disconnected ? ' disconnected' : ''}`}
-      style={color && !disconnected ? { background: color } : undefined}
+      className={`tile${focused ? ' focused' : ''}${url ? ' has-icon' : ''}${unavailable ? ' unavailable' : ''}`}
+      style={color && !unavailable ? { background: color } : undefined}
       data-tile={tile.id}
     >
       {url ? (
@@ -256,11 +303,13 @@ function TileView({ tile, focusId, source, apps, disconnected, onSelect }: TileP
         <div className="tile-mono">{tile.label.slice(0, 1).toUpperCase()}</div>
       )}
       <div className="tile-label">{tile.label}</div>
-      {disconnected && (
-        <div className="tile-x" title="Nothing connected">
+      {shortcut !== undefined && <div className="tile-key">{shortcutLabel(shortcut)}</div>}
+      {unavailable && (
+        <div className="tile-x" title={unavailable}>
           ✕
         </div>
       )}
+      {unavailable && focused && <div className="tile-why">{unavailable}</div>}
     </div>
   );
 }

@@ -12,7 +12,8 @@
     "deploy": "sh scripts/deploy.sh",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "screenshot": "sh scripts/screenshot.sh"
   },
   "dependencies": {
     "ajv": "^8.17.1",

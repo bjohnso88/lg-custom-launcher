@@ -9,6 +9,8 @@ sources:
   - code: src/launcher/recent.ts
   - code: src/nav/FocusProvider.tsx
   - code: src/theme/default.css
+  - code: src/launcher/availability.ts
+  - code: src/platform/keys.ts
 verified_at: de441ac
 ---
 
@@ -93,3 +95,46 @@ Section chrome is deliberately cheap for this reason (`src/theme/default.css:94-
 larger heading or margin there as spending tiles, not whitespace.
 
 `--safe: 64px` (`src/theme/default.css:22`) is what keeps content clear of TV overscan.
+
+## Number-key shortcuts
+
+The remote's digit keys fire a tile directly. `shortcutIndexByFocusId` in
+`src/launcher/sections.ts` assigns the slots and `useNumberKeyShortcuts` in
+`src/launcher/Launcher.tsx` listens for the keys; `keyToShortcutIndex` in
+`src/platform/keys.ts` maps key codes 48-57, so **1-9 are the first nine slots and 0 is
+the tenth**.
+
+Slots go to Favorites first, then the group rows, in render order — the same order the
+eye travels. Each tile that has one shows its digit in the corner, so the mapping needs
+no explaining and no documentation to use.
+
+> ⚠️ The Recent row is skipped when assigning slots, and must stay skipped. It reorders
+> itself every time something is launched, so if it took part, the digits would quietly
+> mean different apps from one day to the next — and pressing "2" out of habit would
+> launch whatever happened to float up. Tiles beyond the tenth simply get no digit.
+
+Pressing a digit does the same thing as selecting the tile, including recording it in
+Recent, so a number press reorders the Recent row exactly as a click does.
+
+## Tiles that can't do anything
+
+`unavailableReason` in `src/launcher/availability.ts` decides whether a tile is greyed
+out, and returns the short reason shown under it when focused:
+
+| Tile | Greyed out when | Reason shown |
+| --- | --- | --- |
+| `switchInput` | the TV reports nothing on that input | `Nothing connected` |
+| `launchApp` | the app is missing from the installed list | `Not installed` |
+| `openUrl` | never | — |
+
+A greyed tile is **still selectable**. An HDMI tile wakes a console that is in standby,
+and pressing a missing app gives a clearer error than a tile that ignores the remote.
+
+> ⚠️ An empty app list means "assume everything is fine", never "nothing is installed".
+> `apps` is empty until `listApps` answers and stays empty if that call fails, so
+> treating empty as uninstalled would grey out the entire home screen on every cold
+> start, and permanently on a TV where the call is blocked. The guard is the
+> `apps.size === 0` check, and a test covers exactly that case.
+
+`openUrl` is never marked, because the browser id is resolved against the installed list
+at launch with a fallback — see [[tile-actions]].
