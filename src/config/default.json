@@ -1,29 +1,171 @@
 {
   "$schema": "https://raw.githubusercontent.com/bjohnso88/lg-custom-launcher/main/src/config/schema.json",
   "version": 1,
-  "theme": { "preset": "dark" },
-  "layout": { "columns": 6, "widgetArea": "top" },
-  "favorites": ["xbox", "youtube", "netflix", "buffstreams"],
-  "recent": { "show": true, "max": 6, "title": "Recent" },
-  "startup": { "focusTileId": "xbox" },
+  "theme": {
+    "preset": "dark"
+  },
+  "layout": {
+    "columns": 6,
+    "widgetArea": "top"
+  },
+  "favorites": [
+    "xbox",
+    "youtube",
+    "youtubetv",
+    "netflix",
+    "buffstreams"
+  ],
+  "recent": {
+    "show": true,
+    "max": 6,
+    "title": "Recent"
+  },
+  "startup": {
+    "focusTileId": "xbox"
+  },
   "tiles": [
-    { "id": "youtube", "label": "YouTube", "group": "Watch", "action": { "type": "launchApp", "appId": "youtube.leanback.v4" } },
-    { "id": "netflix", "label": "Netflix", "group": "Watch", "action": { "type": "launchApp", "appId": "netflix" } },
-    { "id": "hulu", "label": "Hulu", "group": "Watch", "action": { "type": "launchApp", "appId": "hulu" } },
-    { "id": "disney", "label": "Disney+", "group": "Watch", "action": { "type": "launchApp", "appId": "com.disney.disneyplus-prod" } },
-    { "id": "max", "label": "Max", "group": "Watch", "action": { "type": "launchApp", "appId": "com.wbd.stream" } },
-    { "id": "prime", "label": "Prime Video", "group": "Watch", "action": { "type": "launchApp", "appId": "amazon" } },
-    { "id": "appletv", "label": "Apple TV", "group": "Watch", "action": { "type": "launchApp", "appId": "com.apple.appletv" } },
-    { "id": "peacock", "label": "Peacock", "group": "Watch", "action": { "type": "launchApp", "appId": "com.peacock.tv" } },
-    { "id": "paramount", "label": "Paramount+", "group": "Watch", "action": { "type": "launchApp", "appId": "com.cbs-all-access.webapp.prod" } },
-    { "id": "espn", "label": "ESPN", "group": "Watch", "action": { "type": "launchApp", "appId": "com.espn.espnplus-prod" } },
-    { "id": "buffstreams", "label": "Buffstreams", "group": "Watch", "color": "#ff6b35", "action": { "type": "openUrl", "url": "https://buffstreams.app" } },
-    { "id": "xbox", "label": "Xbox", "group": "System", "color": "#107c10", "action": { "type": "switchInput", "input": "HDMI_1" } },
-    { "id": "hdmi2", "label": "HDMI 2", "group": "System", "action": { "type": "switchInput", "input": "HDMI_2" } },
-    { "id": "homebrew", "label": "Homebrew", "group": "System", "action": { "type": "launchApp", "appId": "org.webosbrew.hbchannel" } }
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "youtube.leanback.v4"
+      }
+    },
+    {
+      "id": "youtubetv",
+      "label": "YouTube TV",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "youtube.leanback.ytv.v1"
+      }
+    },
+    {
+      "id": "netflix",
+      "label": "Netflix",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "netflix"
+      }
+    },
+    {
+      "id": "hulu",
+      "label": "Hulu",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "hulu"
+      }
+    },
+    {
+      "id": "disney",
+      "label": "Disney+",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.disney.disneyplus-prod"
+      }
+    },
+    {
+      "id": "max",
+      "label": "Max",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.wbd.stream"
+      }
+    },
+    {
+      "id": "prime",
+      "label": "Prime Video",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "amazon"
+      }
+    },
+    {
+      "id": "appletv",
+      "label": "Apple TV",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.apple.appletv"
+      }
+    },
+    {
+      "id": "peacock",
+      "label": "Peacock",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.peacock.tv"
+      }
+    },
+    {
+      "id": "paramount",
+      "label": "Paramount+",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.cbs-all-access.webapp.prod"
+      }
+    },
+    {
+      "id": "espn",
+      "label": "ESPN",
+      "group": "Watch",
+      "action": {
+        "type": "launchApp",
+        "appId": "com.espn.espnplus-prod"
+      }
+    },
+    {
+      "id": "buffstreams",
+      "label": "Buffstreams",
+      "group": "Watch",
+      "color": "#ff6b35",
+      "action": {
+        "type": "openUrl",
+        "url": "https://buffstreams.app"
+      }
+    },
+    {
+      "id": "xbox",
+      "label": "Xbox",
+      "group": "System",
+      "color": "#107c10",
+      "action": {
+        "type": "switchInput",
+        "input": "HDMI_1"
+      }
+    },
+    {
+      "id": "hdmi2",
+      "label": "HDMI 2",
+      "group": "System",
+      "action": {
+        "type": "switchInput",
+        "input": "HDMI_2"
+      }
+    },
+    {
+      "id": "homebrew",
+      "label": "Homebrew",
+      "group": "System",
+      "action": {
+        "type": "launchApp",
+        "appId": "org.webosbrew.hbchannel"
+      }
+    }
   ],
   "widgets": [
-    { "type": "clock" },
+    {
+      "type": "clock"
+    },
     {
       "type": "weather",
       "label": "Minneapolis",
@@ -35,8 +177,17 @@
     {
       "type": "sports",
       "title": "My teams",
-      "leagues": ["nfl", "nhl", "nba"],
-      "teams": ["Vikings", "Capitals", "Wild", "Timberwolves"],
+      "leagues": [
+        "nfl",
+        "nhl",
+        "nba"
+      ],
+      "teams": [
+        "Vikings",
+        "Capitals",
+        "Wild",
+        "Timberwolves"
+      ],
       "display": "bar"
     }
   ]

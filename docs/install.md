@@ -8,7 +8,7 @@ sources:
   - code: scripts/install-autostart.sh
   - code: package.json
   - code: scripts/screenshot.sh
-verified_at: b214a8a
+verified_at: 6a29bd2
 ---
 
 # Install & developer setup
