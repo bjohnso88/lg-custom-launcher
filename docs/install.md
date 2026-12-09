@@ -1,3 +1,15 @@
+---
+title: Install and developer setup
+type: operation
+created: 2026-12-07
+updated: 2026-12-07
+sources:
+  - code: scripts/deploy.sh
+  - code: scripts/install-autostart.sh
+  - code: package.json
+verified_at: 674aff4
+---
+
 # Install & developer setup
 
 ## 1. Root the TV and install Homebrew Channel

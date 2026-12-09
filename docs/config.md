@@ -1,3 +1,15 @@
+---
+title: config.json reference
+type: reference
+created: 2026-12-07
+updated: 2026-12-09
+sources:
+  - code: src/config/schema.json
+  - code: src/config/default.json
+  - code: examples/config.full.json
+verified_at: de441ac
+---
+
 # config.json reference
 
 The source of truth is [`src/config/schema.json`](../src/config/schema.json). Add this line to your config and editors will check it as you type:
@@ -18,6 +30,8 @@ The source of truth is [`src/config/schema.json`](../src/config/schema.json). Ad
 | `theme` | no | `vars` (CSS variable overrides), `background` (color or image URL). The launcher is always dark; `"preset": "dark"` is still accepted so older configs load. |
 | `layout` | no | `columns` (1–12, default 6), `widgetArea` (`top` / `left` / `none`, default `top`). |
 | `startup` | no | `focusTileId`: which tile has focus when the launcher opens. |
+| `favorites` | no | Tile ids to pin to a Favorites row above the grid. |
+| `recent` | no | `show` (true), `max` (6), `title` (`"Recent"`). |
 
 ## Tiles
 
@@ -33,7 +47,26 @@ The source of truth is [`src/config/schema.json`](../src/config/schema.json). Ad
 - **`color`** (optional): overrides the app's brand color behind the tile.
 - **`color`**: the tile's background, any CSS color.
 
-`startup.focusTileId` picks the tile that has focus when the launcher opens. If it doesn't match a tile, the first tile gets focus.
+`startup.focusTileId` picks the tile that has focus when the launcher opens. If it doesn't match a tile, the first tile of the grid gets focus — never a tile from the Recent row, whose order changes as you use the TV.
+
+## Rows: favorites, recent and groups
+
+Tiles are drawn as a stack of labelled rows, in this order: **Favorites**, **Recent**, then one row per group.
+
+```json
+"favorites": ["xbox", "youtube", "netflix"],
+"recent": { "show": true, "max": 6 },
+"tiles": [
+  { "id": "xbox", "label": "Xbox", "group": "System", "action": { "type": "switchInput", "input": "HDMI_1" } },
+  { "id": "hulu", "label": "Hulu", "group": "Watch",  "action": { "type": "launchApp", "appId": "hulu" } }
+]
+```
+
+- **`favorites`**: tile ids, in the order you want them. Every id must name a real tile or the config is rejected. A favorite is *moved* out of its group row, not copied, so it is never drawn twice.
+- **`recent`**: a row of the tiles you launched most recently, newest first. Favorites are left out of it — they are already pinned one row up. Set `"show": false` to turn the row off and get that screen space back.
+- **`group`** (per tile): the row a tile belongs to. Rows appear in the order their first tile appears in `tiles`. Tiles with no `group` form one unlabelled row.
+
+**Space is the real constraint.** On a 1080p TV the widget area and the scoreboard bar leave roughly 530px for tiles — about three rows before you have to scroll. A row costs the same whether it holds one tile or six, so a group of one wastes a whole row. Prefer a few full groups, and remember that pinning a group's main tile into `favorites` can leave the rest of that group behind as an orphan.
 
 ### Actions
 

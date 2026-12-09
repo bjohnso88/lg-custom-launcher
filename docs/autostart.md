@@ -1,3 +1,14 @@
+---
+title: Launching at boot
+type: operation
+created: 2026-12-07
+updated: 2026-12-07
+sources:
+  - code: scripts/autostart.sh
+  - code: scripts/install-autostart.sh
+verified_at: 280ad58
+---
+
 # Start the launcher on boot
 
 Homebrew Channel runs every executable file in **`/var/lib/webosbrew/init.d/`** when the TV boots. We put a small script there that waits for the system to come up, then launches the app.

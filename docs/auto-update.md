@@ -1,6 +1,18 @@
+---
+title: Auto-update from GitHub Releases
+type: operation
+created: 2026-12-07
+updated: 2026-12-07
+sources:
+  - code: scripts/updater.sh
+  - code: scripts/install-updater.sh
+  - code: .github/workflows/release.yml
+verified_at: 674aff4
+---
+
 # Automatic updates
 
-Once the auto-updater is on your TV, you never need a computer to update the launcher. Every merge to `main` publishes a new release (see [`release.yml`](../.github/workflows/release.yml)), and the TV installs it on its own.
+Once the auto-updater is on your TV, you never need a computer to update the launcher. Every merge to `main` publishes a new release (see [`.github/workflows/release.yml`](../.github/workflows/release.yml)), and the TV installs it on its own.
 
 ## How it works
 

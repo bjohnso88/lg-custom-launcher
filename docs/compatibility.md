@@ -1,3 +1,14 @@
+---
+title: webOS and browser compatibility
+type: reference
+created: 2026-12-07
+updated: 2026-12-07
+sources:
+  - code: vite.config.ts
+  - code: src/polyfills.ts
+verified_at: 280ad58
+---
+
 # Compatibility
 
 | webOS | Model | Firmware | Root method | Status | Reported by |
