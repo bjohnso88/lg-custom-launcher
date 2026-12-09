@@ -56,12 +56,30 @@ async function render() {
 }
 const key = (keyCode: number) => act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { keyCode } as KeyboardEventInit)); });
 
+// jsdom only exposes localStorage for documents with a real origin, so provide
+// one unconditionally. The Recent row depends on it, and we want it exercised.
+function memoryStorage(): Storage {
+  let store: Record<string, string> = {};
+  return {
+    get length() {
+      return Object.keys(store).length;
+    },
+    clear: () => {
+      store = {};
+    },
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => {
+      store[k] = String(v);
+    },
+    removeItem: (k) => {
+      delete store[k];
+    },
+    key: (i) => Object.keys(store)[i] ?? null,
+  };
+}
+
 beforeEach(() => {
-  try {
-    localStorage.clear();
-  } catch {
-    // localStorage is not available in every environment
-  }
+  vi.stubGlobal('localStorage', memoryStorage());
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -151,6 +169,49 @@ describe('launcher screen', () => {
     act(() => root.unmount());
     root = createRoot(host);
     result = { ok: true, config: { ...full, startup: { focusTileId: 'gone' } } as never, source: 'user', where: 'test' };
+    await render();
+    expect(host.querySelector('.tile.focused')?.getAttribute('data-tile')).toBe('youtube');
+  });
+
+  it('keeps startup focus on the configured tile when a Recent row is showing', async () => {
+    // The user has launched PS5 before, so Recent renders above the grid.
+    localStorage.setItem('lg-custom-launcher:recent', JSON.stringify([{ id: 'ps5', at: Date.now() }]));
+    result = { ok: true, config: full as never, source: 'user', where: 'test' };
+    await render();
+    expect(host.querySelector('.tile.focused')?.getAttribute('data-tile')).toBe('youtube');
+  });
+
+  it('keeps startup focus on the configured tile when that tile is a favorite', async () => {
+    result = {
+      ok: true,
+      config: { ...full, favorites: ['youtube'] } as never,
+      source: 'user',
+      where: 'test',
+    };
+    await render();
+    expect(host.querySelector('.tile.focused')?.getAttribute('data-tile')).toBe('youtube');
+  });
+
+  it('picks the configured favorite, not merely the first one in the row', async () => {
+    // PS5 renders first in Favorites, but YouTube is the configured startup tile.
+    result = {
+      ok: true,
+      config: { ...full, favorites: ['ps5', 'youtube'] } as never,
+      source: 'user',
+      where: 'test',
+    };
+    await render();
+    expect(host.querySelector('.tile.focused')?.getAttribute('data-tile')).toBe('youtube');
+  });
+
+  it('falls back to the first grid tile, not a Recent tile, for an unknown startup id', async () => {
+    localStorage.setItem('lg-custom-launcher:recent', JSON.stringify([{ id: 'ps5', at: Date.now() }]));
+    result = {
+      ok: true,
+      config: { ...full, startup: { focusTileId: 'gone' } } as never,
+      source: 'user',
+      where: 'test',
+    };
     await render();
     expect(host.querySelector('.tile.focused')?.getAttribute('data-tile')).toBe('youtube');
   });

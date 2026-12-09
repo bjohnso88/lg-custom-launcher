@@ -5,9 +5,8 @@
   "layout": { "columns": 6, "widgetArea": "top" },
   "favorites": ["xbox", "youtube", "netflix", "buffstreams"],
   "recent": { "show": true, "max": 6, "title": "Recent" },
+  "startup": { "focusTileId": "xbox" },
   "tiles": [
-    { "id": "xbox", "label": "Xbox", "group": "Inputs", "color": "#107c10", "action": { "type": "switchInput", "input": "HDMI_1" } },
-    { "id": "hdmi2", "label": "HDMI 2", "group": "Inputs", "action": { "type": "switchInput", "input": "HDMI_2" } },
     { "id": "youtube", "label": "YouTube", "group": "Watch", "action": { "type": "launchApp", "appId": "youtube.leanback.v4" } },
     { "id": "netflix", "label": "Netflix", "group": "Watch", "action": { "type": "launchApp", "appId": "netflix" } },
     { "id": "hulu", "label": "Hulu", "group": "Watch", "action": { "type": "launchApp", "appId": "hulu" } },
@@ -17,8 +16,10 @@
     { "id": "appletv", "label": "Apple TV", "group": "Watch", "action": { "type": "launchApp", "appId": "com.apple.appletv" } },
     { "id": "peacock", "label": "Peacock", "group": "Watch", "action": { "type": "launchApp", "appId": "com.peacock.tv" } },
     { "id": "paramount", "label": "Paramount+", "group": "Watch", "action": { "type": "launchApp", "appId": "com.cbs-all-access.webapp.prod" } },
-    { "id": "espn", "label": "ESPN", "group": "Sports", "action": { "type": "launchApp", "appId": "com.espn.espnplus-prod" } },
-    { "id": "buffstreams", "label": "Buffstreams", "group": "Sports", "color": "#ff6b35", "action": { "type": "openUrl", "url": "https://buffstreams.app" } },
+    { "id": "espn", "label": "ESPN", "group": "Watch", "action": { "type": "launchApp", "appId": "com.espn.espnplus-prod" } },
+    { "id": "buffstreams", "label": "Buffstreams", "group": "Watch", "color": "#ff6b35", "action": { "type": "openUrl", "url": "https://buffstreams.app" } },
+    { "id": "xbox", "label": "Xbox", "group": "System", "color": "#107c10", "action": { "type": "switchInput", "input": "HDMI_1" } },
+    { "id": "hdmi2", "label": "HDMI 2", "group": "System", "action": { "type": "switchInput", "input": "HDMI_2" } },
     { "id": "homebrew", "label": "Homebrew", "group": "System", "action": { "type": "launchApp", "appId": "org.webosbrew.hbchannel" } }
   ],
   "widgets": [

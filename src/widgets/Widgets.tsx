@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Widget } from '../config/types';
 import { feedLines } from './feed';
-import { SportsBox, SportsBar } from './Sports';
+import { SportsBox, SportsBar } from './SportsWidgets';
 import { usePolledJson } from './usePolledJson';
 import { describeWeather, parseWeather, weatherUrl } from './weather';
 

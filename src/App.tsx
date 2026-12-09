@@ -4,6 +4,7 @@ import { loadConfig, type LoadResult } from './config/loadConfig';
 import type { Tile } from './config/types';
 import { Launcher } from './launcher/Launcher';
 import { recordRecent } from './launcher/recent';
+import { startupFocusId } from './launcher/sections';
 import { FocusProvider } from './nav/FocusProvider';
 import { useFocusable } from './nav/useFocusable';
 import { Keys } from './platform/keys';
@@ -55,10 +56,10 @@ export default function App() {
   }, [reload, say]);
 
   const onSelectTile = useCallback(
-    (tile: Tile) => {
+    (tile: Tile, browserAppId?: string) => {
       say(`Opening ${tile.label}…`);
       recordRecent(tile.id);
-      runTileAction(tile).then(
+      runTileAction(tile, browserAppId).then(
         () => !isWebOS && say(`Opened ${tile.label} (desktop mock)`),
         (e: Error) => say(`Couldn't open ${tile.label}: ${e.message}`, true),
       );
@@ -68,9 +69,7 @@ export default function App() {
 
   if (!cfg) return <div className="screen" />;
 
-  const startId = cfg.ok
-    ? `tile-${cfg.config.startup?.focusTileId ?? cfg.config.tiles[0]?.id ?? ''}`
-    : 'reload';
+  const startId = cfg.ok ? startupFocusId(cfg.config) : 'reload';
 
   return (
     // Re-mount on every reload so focus goes back to the startup tile.

@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { ConfigSource } from '../config/loadConfig';
 import type { LauncherConfig, Tile, Widget } from '../config/types';
+import { pickBrowserAppId } from '../actions';
 import { useFocusable } from '../nav/useFocusable';
 import { listApps, readImageAsDataUrl, type AppInfo } from '../platform/apps';
 import { getInputStatus } from '../platform/inputs';
 import { isWebOS } from '../platform/luna';
-import { SportsBar } from '../widgets/Sports';
+import { SportsBar } from '../widgets/SportsWidgets';
 import { WidgetView } from '../widgets/Widgets';
 import { iconCandidates, tileAppId } from './icons';
 import { loadRecent } from './recent';
+import { FAV_PREFIX, GRID_PREFIX, RECENT_PREFIX, favoriteIds, groupTiles } from './sections';
 
 const NO_APPS = new Map<string, AppInfo>();
 
@@ -80,7 +82,8 @@ const isBar = (w: Widget) => w.type === 'sports' && w.display === 'bar';
 interface Props {
   config: LauncherConfig;
   source: ConfigSource;
-  onSelectTile: (tile: Tile) => void;
+  /** `browserAppId` is the browser this TV has, for tiles that open a web page. */
+  onSelectTile: (tile: Tile, browserAppId: string) => void;
 }
 
 interface Section {
@@ -89,21 +92,6 @@ interface Section {
   /** Prefix used on each tile's focus id so a tile can appear in more than one section. */
   prefix: string;
   tiles: Tile[];
-}
-
-/** Groups tiles by their `group` field, preserving each group's first-appearance order. */
-function groupTiles(tiles: Tile[]): Array<{ title?: string; tiles: Tile[] }> {
-  const order: string[] = [];
-  const byGroup = new Map<string, Tile[]>();
-  for (const t of tiles) {
-    const g = t.group ?? '';
-    if (!byGroup.has(g)) {
-      byGroup.set(g, []);
-      order.push(g);
-    }
-    byGroup.get(g)!.push(t);
-  }
-  return order.map((g) => ({ title: g || undefined, tiles: byGroup.get(g)! }));
 }
 
 /** The home screen: widget area (top, left or none) plus the tile sections. */
@@ -115,34 +103,39 @@ export function Launcher({ config, source, onSelectTile }: Props) {
   const bars = (config.widgets ?? []).filter(isBar);
   const area = boxed.length ? (config.layout?.widgetArea ?? 'top') : 'none';
 
-  const favIds = new Set(config.favorites ?? []);
   const tilesById = new Map(config.tiles.map((t) => [t.id, t]));
-  const favTiles = (config.favorites ?? [])
-    .map((id) => tilesById.get(id))
-    .filter((t): t is Tile => !!t);
+  const favorites = favoriteIds(config);
+  const favIds = new Set(favorites);
+  const favTiles = favorites.map((id) => tilesById.get(id)).filter((t): t is Tile => !!t);
 
   const recentShow = config.recent?.show ?? true;
   const recentMax = config.recent?.max ?? 6;
   const recentTitle = config.recent?.title ?? 'Recent';
-  const recentIds = useRecentTileIds(recentMax);
+  // Ask for extra ids: favorites are filtered out below, and they are the most
+  // launched tiles, so without slack the row would come back short.
+  const recentIds = useRecentTileIds(recentMax + favorites.length);
   const recentTiles = recentShow
     ? recentIds
+        // A favorite is already pinned one row up; repeating it here would make
+        // Recent a near-copy of Favorites, since favorites get used the most.
+        .filter((id) => !favIds.has(id))
         .map((id) => tilesById.get(id))
         .filter((t): t is Tile => !!t)
+        .slice(0, recentMax)
     : [];
 
   const mainTiles = config.tiles.filter((t) => !favIds.has(t.id));
   const groups = groupTiles(mainTiles);
 
   const sections: Section[] = [];
-  if (favTiles.length) sections.push({ key: 'favorites', title: 'Favorites', prefix: 'fav', tiles: favTiles });
-  if (recentTiles.length) sections.push({ key: 'recent', title: recentTitle, prefix: 'recent', tiles: recentTiles });
+  if (favTiles.length) sections.push({ key: 'favorites', title: 'Favorites', prefix: FAV_PREFIX, tiles: favTiles });
+  if (recentTiles.length)
+    sections.push({ key: 'recent', title: recentTitle, prefix: RECENT_PREFIX, tiles: recentTiles });
   groups.forEach((g, i) =>
     sections.push({
       key: `grid-${g.title ?? '__none'}-${i}`,
       title: g.title,
-      // Main-grid tiles keep the bare `tile-${id}` focus id so startup.focusTileId still points here.
-      prefix: 'tile',
+      prefix: GRID_PREFIX,
       tiles: g.tiles,
     }),
   );
@@ -183,7 +176,7 @@ interface SectionProps {
   source: ConfigSource;
   apps: Map<string, AppInfo>;
   inputs: Map<string, boolean>;
-  onSelectTile: (tile: Tile) => void;
+  onSelectTile: (tile: Tile, browserAppId: string) => void;
 }
 
 function TileSection({ section, columns, source, apps, inputs, onSelectTile }: SectionProps) {
@@ -199,7 +192,7 @@ function TileSection({ section, columns, source, apps, inputs, onSelectTile }: S
             source={source}
             apps={apps}
             disconnected={t.action.type === 'switchInput' && inputs.get(t.action.input) === false}
-            onSelect={() => onSelectTile(t)}
+            onSelect={() => onSelectTile(t, pickBrowserAppId(apps))}
           />
         ))}
       </div>
@@ -249,7 +242,7 @@ function TileView({ tile, focusId, source, apps, disconnected, onSelect }: TileP
     setState({ key, index: cur.index + 1, data: undefined, triedRoot: false });
   };
 
-  const color = tile.color ?? apps.get(tileAppId(tile))?.bgColor;
+  const color = tile.color ?? apps.get(tileAppId(tile, apps))?.bgColor;
   return (
     <div
       ref={ref}

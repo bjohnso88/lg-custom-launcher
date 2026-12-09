@@ -1,4 +1,4 @@
-import { BROWSER_APP_ID, inputAppId } from '../actions';
+import { inputAppId, pickBrowserAppId } from '../actions';
 import type { ConfigSource } from '../config/loadConfig';
 import type { Tile } from '../config/types';
 import type { AppInfo } from '../platform/apps';
@@ -15,15 +15,19 @@ export function resolveIcon(icon: string | undefined, source: ConfigSource): str
   return icon;
 }
 
-/** The installed app a tile opens: its appId, the built-in app behind an HDMI input, or the browser for a web page. */
-export function tileAppId(tile: Tile): string {
+/**
+ * The installed app a tile opens: its appId, the built-in app behind an HDMI
+ * input, or the browser for a web page. Passing the installed-app list lets a
+ * web tile find whichever browser this firmware actually ships.
+ */
+export function tileAppId(tile: Tile, apps?: Map<string, AppInfo>): string {
   switch (tile.action.type) {
     case 'launchApp':
       return tile.action.appId;
     case 'switchInput':
       return inputAppId(tile.action.input);
     case 'openUrl':
-      return BROWSER_APP_ID;
+      return pickBrowserAppId(apps);
   }
 }
 
@@ -32,6 +36,6 @@ export function tileAppId(tile: Tile): string {
  * the installed app the tile opens. When none load, the tile shows its first letter.
  */
 export function iconCandidates(tile: Tile, source: ConfigSource, apps: Map<string, AppInfo>): string[] {
-  const list = [resolveIcon(tile.icon, source), apps.get(tileAppId(tile))?.icon];
+  const list = [resolveIcon(tile.icon, source), apps.get(tileAppId(tile, apps))?.icon];
   return list.filter((u, i): u is string => !!u && list.indexOf(u) === i);
 }
