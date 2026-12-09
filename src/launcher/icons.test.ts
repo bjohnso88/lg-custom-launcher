@@ -31,7 +31,7 @@ describe('iconCandidates', () => {
       'file:///apps/hdmi1/icon.png',
     ]);
     expect(iconCandidates(tile({ action: { type: 'launchApp', appId: 'unknown' } }), 'user', apps)).toEqual([]);
-    const withBrowser = new Map([['com.webos.app.browser', { id: 'com.webos.app.browser', icon: 'file:///b.png' }]]);
+    const withBrowser = new Map([['com.webos.app.enactbrowser', { id: 'com.webos.app.enactbrowser', icon: 'file:///b.png' }]]);
     expect(iconCandidates(tile({ action: { type: 'openUrl', url: 'https://x' } }), 'user', withBrowser)).toEqual([
       'file:///b.png',
     ]);

@@ -3,8 +3,8 @@ import { lunaCall } from './platform/luna';
 
 const LAUNCH = 'luna://com.webos.applicationManager/launch';
 
-/** The TV's built-in web browser. */
-export const BROWSER_APP_ID = 'com.webos.app.browser';
+/** The TV's built-in web browser. Older webOS used `com.webos.app.browser`; webOS 5+ ships `com.webos.app.enactbrowser`. */
+export const BROWSER_APP_ID = 'com.webos.app.enactbrowser';
 
 /** The built-in webOS app that shows an HDMI input, e.g. HDMI_2 -> com.webos.app.hdmi2. */
 export function inputAppId(input: string): string {

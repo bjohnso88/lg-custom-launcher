@@ -16,7 +16,7 @@ describe('tile actions', () => {
   it("opens a web page in the TV's browser", () => {
     expect(actionCall({ type: 'openUrl', url: 'https://example.com/dash' })).toEqual({
       uri: 'luna://com.webos.applicationManager/launch',
-      params: { id: 'com.webos.app.browser', params: { target: 'https://example.com/dash' } },
+      params: { id: 'com.webos.app.enactbrowser', params: { target: 'https://example.com/dash' } },
     });
   });
 
