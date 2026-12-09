@@ -30,6 +30,8 @@ export function validateConfig(input: unknown): ValidationResult {
   if (check(copy)) {
     const dupes = findDuplicateIds(copy);
     if (dupes.length) return { ok: false, errors: dupes.map((id) => `/tiles: duplicate tile id "${id}"`) };
+    const unknown = findUnknownFavorites(copy);
+    if (unknown.length) return { ok: false, errors: unknown.map((id) => `/favorites: no tile has id "${id}"`) };
     return { ok: true, config: copy };
   }
   // oneOf failures produce one error per branch; keep the list short and readable.
@@ -42,4 +44,9 @@ function findDuplicateIds(cfg: LauncherConfig): string[] {
   const dupes = new Set<string>();
   for (const t of cfg.tiles) (seen.has(t.id) ? dupes : seen).add(t.id);
   return [...dupes];
+}
+
+function findUnknownFavorites(cfg: LauncherConfig): string[] {
+  const ids = new Set(cfg.tiles.map((t) => t.id));
+  return (cfg.favorites ?? []).filter((id) => !ids.has(id));
 }

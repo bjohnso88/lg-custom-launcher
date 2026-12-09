@@ -81,6 +81,33 @@
           "type": "string"
         }
       }
+    },
+    "favorites": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tile ids to pin to a Favorites row above the grid. They are hidden from their group row."
+    },
+    "recent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show": {
+          "type": "boolean",
+          "default": true
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 6
+        },
+        "title": {
+          "type": "string",
+          "default": "Recent"
+        }
+      }
     }
   },
   "definitions": {
@@ -108,6 +135,10 @@
         "color": {
           "type": "string",
           "description": "Tile background (any CSS color)."
+        },
+        "group": {
+          "type": "string",
+          "description": "Section this tile belongs to; tiles with the same group render together under its label."
         },
         "action": {
           "type": "object",

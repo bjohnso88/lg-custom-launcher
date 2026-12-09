@@ -14,6 +14,8 @@ export interface Tile {
   label: string;
   icon?: string;
   color?: string;
+  /** Label of the section this tile belongs to; tiles with the same group render together. */
+  group?: string;
   action: TileAction;
 }
 
@@ -58,4 +60,8 @@ export interface LauncherConfig {
   tiles: Tile[];
   widgets?: Widget[];
   startup?: { focusTileId?: string };
+  /** Tile ids to pin to a Favorites row above the grid; they're hidden from their group. */
+  favorites?: string[];
+  /** Automatic row showing recently launched tiles. */
+  recent?: { show?: boolean; max?: number; title?: string };
 }

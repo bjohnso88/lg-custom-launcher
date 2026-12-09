@@ -75,4 +75,20 @@ describe('validateConfig', () => {
     expect(validateConfig(null).ok).toBe(false);
     expect(validateConfig('nope').ok).toBe(false);
   });
+
+  it('accepts favorites that name real tiles, rejects ones that do not', () => {
+    const tile = { id: 'a', label: 'A', action: { type: 'launchApp', appId: 'netflix' } };
+    expect(validateConfig({ version: 1, tiles: [tile], favorites: ['a'] }).ok).toBe(true);
+    const r = validateConfig({ version: 1, tiles: [tile], favorites: ['a', 'ghost'] });
+    expect(!r.ok && r.errors).toEqual(['/favorites: no tile has id "ghost"']);
+  });
+
+  it('accepts tile groups and a recent config', () => {
+    const r = validateConfig({
+      version: 1,
+      tiles: [{ id: 'a', label: 'A', group: 'Watch', action: { type: 'launchApp', appId: 'netflix' } }],
+      recent: { show: true, max: 5 },
+    });
+    expect(r.ok).toBe(true);
+  });
 });

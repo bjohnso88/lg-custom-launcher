@@ -3,6 +3,7 @@ import { runTileAction } from './actions';
 import { loadConfig, type LoadResult } from './config/loadConfig';
 import type { Tile } from './config/types';
 import { Launcher } from './launcher/Launcher';
+import { recordRecent } from './launcher/recent';
 import { FocusProvider } from './nav/FocusProvider';
 import { useFocusable } from './nav/useFocusable';
 import { Keys } from './platform/keys';
@@ -56,6 +57,7 @@ export default function App() {
   const onSelectTile = useCallback(
     (tile: Tile) => {
       say(`Opening ${tile.label}…`);
+      recordRecent(tile.id);
       runTileAction(tile).then(
         () => !isWebOS && say(`Opened ${tile.label} (desktop mock)`),
         (e: Error) => say(`Couldn't open ${tile.label}: ${e.message}`, true),
