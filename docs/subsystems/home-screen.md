@@ -11,7 +11,7 @@ sources:
   - code: src/theme/default.css
   - code: src/launcher/availability.ts
   - code: src/platform/keys.ts
-verified_at: b214a8a
+verified_at: 430913a
 ---
 
 # Home screen layout and focus
@@ -82,14 +82,27 @@ at 1920x1080 with the default config:
 | Scoreboard bar (`--bar-h`) | 210 |
 | **Left for tiles** | **~530** |
 
-A single-row section costs ~180px, so roughly **three rows** are visible before the
-user has to scroll.
+A single-row section costs ~162px, so exactly **three rows** fit. The default config
+spends all three: Favorites, Watch, System — measured at 531px of content in 531px of
+space, with nothing to spare.
+
+Those three rows are why `--tile-w` is 196px and `layout.columns` is 8. At the original
+240px/6 columns the eight Watch tiles wrapped onto a second line, pushing the total to
+1308px against the same 531px of space: Paramount+ and ESPN were clipped behind the
+scoreboard bar and the whole System row sat below the fold, invisible on the TV. Widening
+the grid so a group fits on one line is what buys the row back.
 
 > ⚠️ Every group gets its own heading and its own grid, so a group holding one tile
-> costs the same ~180px as a group holding six. Three single-tile groups once spent
+> costs the same ~162px as a group holding eight. Three single-tile groups once spent
 > 570px — more than the entire visible area — to show three tiles. When grouping, prefer
 > few full groups over many thin ones, and remember that pinning a group's headline tile
 > into Favorites is what leaves the orphan behind.
+
+> ⚠️ Adding a tile is never free and the overflow is **silent** — the content simply
+> scrolls under the scoreboard bar, so on the dev server everything looks fine while on
+> the TV a row is missing. A group crossing `columns` costs a whole extra row. Measure
+> after adding tiles: `document.querySelector('.tiles-wrap')` and compare `scrollHeight`
+> with `clientHeight`; anything above zero is a row the user cannot see.
 
 Section chrome is deliberately cheap for this reason (`src/theme/default.css:94-103`); treat a
 larger heading or margin there as spending tiles, not whitespace.

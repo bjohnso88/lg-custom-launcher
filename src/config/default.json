@@ -5,7 +5,7 @@
     "preset": "dark"
   },
   "layout": {
-    "columns": 6,
+    "columns": 8,
     "widgetArea": "top"
   },
   "favorites": [

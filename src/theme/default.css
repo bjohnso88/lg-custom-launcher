@@ -12,8 +12,8 @@
   --danger: #f7768e;
   --radius: 18px;
   --gap: 28px;
-  --tile-w: 240px;
-  --tile-h: 150px;
+  --tile-w: 196px;
+  --tile-h: 122px;
   --widget-w: 460px; /* widget column when layout.widgetArea is "left" */
   --widget-h: 180px;
   --bar-h: 210px; /* sports bar along the bottom */
