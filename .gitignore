@@ -5,3 +5,10 @@ out/
 *.ipk
 .DS_Store
 coverage/
+
+# Secrets (Infisical is the source of truth)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!*.example
